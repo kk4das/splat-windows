@@ -428,6 +428,9 @@ Add the project folder to the Nightly Backup job (owner action, or Code with app
 `data\` can be re-downloaded and needn't be backed up if space matters.
 
 ## Change log
+- **2026-11-24 — 3D view opens in the overview, 10x, ground colored by height** (owner). Nothing is
+  remembered between windows; key G switches the ground. **Not pushed:** the owner holds GitHub
+  changes until club members reply on 0.9.1.
 - **2026-11-24 — 0.9.1 released** (owner: "Yes, make 0.9.1"): G8 3D view + the map-image fix, from
   main. Zip SHA-256 6e2b19a0...a23f5. On the unzipped package: help 30, stations 31, QRZ 24, path 41,
   3D view 25, coverage 52 (first run 2 failed on the mouse-click readout while the owner was using the

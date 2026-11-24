@@ -17,8 +17,8 @@ It's for seeing <i>what</i> blocks a path and <i>where</i>, which the graphs sho
 <h2 id="what">What you see</h2>
 <ul>
   <li><b>A strip of terrain</b> along the path, about a mile either side (<span class="ui">Strip</span>
-      changes it, from ¼ to 5 miles), with a topographic map, a street map, or colors by height on it
-      (<span class="ui">Ground</span>; colors by height work without the internet).</li>
+      changes it, from ¼ to 5 miles), colored by height: green lowlands to brown hills. <span class="ui">Ground</span>
+      (key <kbd>G</kbd>) puts a topographic map or a street map on it instead (these need the internet).</li>
   <li><b>The antennas</b> as white masts, their tops as yellow dots.</li>
   <li><b>The line of sight</b> (light blue) from one antenna top to the other.</li>
   <li><b>The Fresnel zone</b>, see-through blue around the line of sight; its lower edge is the dark
@@ -43,16 +43,18 @@ It's for seeing <i>what</i> blocks a path and <i>where</i>, which the graphs sho
   <li><span class="ui">From <i>transmitter</i></span> (key <kbd>2</kbd>): the same from the other end.</li>
   <li><span class="ui">Side</span> (key <kbd>3</kbd>): the whole path from the side, like the
       <span class="ui">Height and Fresnel zone</span> graph.</li>
-  <li><span class="ui">Overview</span> (key <kbd>4</kbd>): from above and behind the receiver.</li>
+  <li><span class="ui">Overview</span> (key <kbd>4</kbd>): from above and behind the receiver. <b>The view opens
+      here</b>, at 10× heights with the ground colored by height: the clearest picture of the path and
+      the terrain in its way.</li>
 </ul>
-<p>Drag to turn, scroll to zoom, right-drag to move. <span class="ui">Reset view</span> (key
+<p>Every 3D window opens with these settings; what you change applies to that window. Drag to turn, scroll to zoom, right-drag to move. <span class="ui">Reset view</span> (key
 <kbd>R</kbd>) goes back to the viewpoint you chose. <b>Click the ground</b> to read its distance from the
 receiver and how far it is above or below the line of sight's height there.</p>
 
 <h2 id="exaggeration">Height exaggeration</h2>
 <p>Over miles, hills that matter are only tens of feet high, too small to see at true scale. The
 <span class="ui">Height ×</span> slider (keys <kbd>+</kbd> and <kbd>−</kbd>) stretches every height,
-from 1× (true scale) to 20×; it starts at 3×. The line of sight and the Fresnel zone are stretched the
+from 1× (true scale) to 20×; it starts at 10×. The line of sight and the Fresnel zone are stretched the
 same way, so <b>what is above or below the line of sight stays so at every setting</b>. (The view checks
 this for every point along the path each time it draws.) For long paths, try 10× or more in the side view.</p>
 

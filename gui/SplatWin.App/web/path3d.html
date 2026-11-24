@@ -51,11 +51,11 @@
     <button id="v-over" data-view="over" title="Overview (key 4)">Overview</button>
     <button id="reset" title="Back to the chosen viewpoint (key R)">Reset view</button>
   </div>
-  <div class="grp"><label for="ex"><span>Height ×</span></label><input id="ex" type="range" min="1" max="20" step="0.5" value="3"
-       aria-label="Height exaggeration" title="How much heights are stretched (keys + and -)"><span id="exv">3×</span></div>
+  <div class="grp"><label for="ex"><span>Height ×</span></label><input id="ex" type="range" min="1" max="20" step="0.5" value="10"
+       aria-label="Height exaggeration" title="How much heights are stretched (keys + and -)"><span id="exv">10×</span></div>
   <div class="grp"><label for="ground"><span>Ground</span></label>
-    <select id="ground" aria-label="What covers the ground">
-      <option value="topo">Topographic map</option><option value="streets">Street map</option><option value="heights">Colored by height (offline)</option>
+    <select id="ground" aria-label="What covers the ground" title="What covers the ground (key G)">
+      <option value="heights">Colored by height</option><option value="topo">Topographic map</option><option value="streets">Street map</option>
     </select></div>
   <div class="grp"><label for="width"><span>Strip</span></label>
     <select id="width" aria-label="Strip width either side of the path"></select></div>

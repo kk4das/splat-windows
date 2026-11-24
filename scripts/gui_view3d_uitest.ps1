@@ -107,13 +107,21 @@ try {
     Check ($t -match "obstructions=$obsCount;") "all $obsCount of SPLAT!'s obstruction points are drawn" $t
     Check ($t -match 'rows=(\d+); cols=(\d+)' -and [int]$Matches[1] -gt 50 -and [int]$Matches[2] -gt 40) 'a strip of terrain, rows x columns' "$($Matches[1]) x $($Matches[2])"
     Check ($t -match 'summary=Blocked: SPLAT! finds terrain in the way') 'summary says blocked, as the report does' ($t -replace '.*summary=', '')
-    Check ($t -match 'view=rx;') 'opens looking from the receiver''s antenna' ''
-    $m = Wait-For { $x = PageText; if ($x -match 'ground=(topo|failed|heights)') { $Matches[1] } } 40000
-    Check ($m -eq 'topo') 'topographic map loaded onto the ground (decision G11)' "ground=$m"
-
+    # Every window opens the same way (owner, 2026-11-24): overview, 10x, ground colored by height.
+    Check ($t -match 'view=over;') 'opens in the overview' ''
+    Check ($t -match 'exaggeration=10;') 'opens at 10x heights' ''
+    $m = Wait-For { $x = PageText; if ($x -match 'ground=(topo|failed|heights)') { $Matches[1] } } 20000
+    Check ($m -eq 'heights') 'opens with the ground colored by height (decision G11, revised)' "ground=$m"
     Start-Sleep -Milliseconds 800
-    $s = Shot 'view-from-rx'; Check ($s.Ok -and $s.Colors -gt 40) 'picture: from Legion_Hall''s antenna' "$($s.Colors) colors, $($s.File)"
-    foreach ($v in @(@('From K4HTA', 'tx', 'view-from-tx'), @('Side', 'side', 'view-side'), @('Overview', 'over', 'view-overview'))) {
+    $s = Shot 'view-opening'; Check ($s.Ok -and $s.Colors -gt 40) 'picture: the view as it opens' "$($s.Colors) colors, $($s.File)"
+    # Key G: the topographic map loads onto the ground.
+    Keys 'g'
+    $m = Wait-For { $x = PageText; if ($x -match 'ground=(topo|failed)') { $Matches[1] } } 40000
+    Check ($m -eq 'topo') 'key G: topographic map loaded onto the ground' "ground=$m"
+    Keys 'g'; Keys 'g'
+    Check ($null -ne (Shown 'ground=heights;')) 'key G twice more: back to colored by height' ''
+
+    foreach ($v in @(@('From Legion_Hall', 'rx', 'view-from-rx'), @('From K4HTA', 'tx', 'view-from-tx'), @('Side', 'side', 'view-side'), @('Overview', 'over', 'view-overview'))) {
         $pressed = Press $v[0]
         $t = Shown "view=$($v[1]);"
         Check ($pressed -and $null -ne $t) "viewpoint button '$($v[0])'" ''

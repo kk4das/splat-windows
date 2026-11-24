@@ -12,14 +12,15 @@ const host = window.chrome && window.chrome.webview;
 const post = (m) => { if (host) host.postMessage(m); };
 
 let S = null;                                      // the scene from the app
-let exag = 3, view = "rx", ground = "topo", fresMode = "fz";
+// Every window opens the same way (owner, 2026-11-24): overview, heights 10x, ground colored by height,
+// a clean view of the terrain and the path. Changes apply to that window only; nothing is remembered.
+let exag = 10, view = "over", ground = "heights", fresMode = "fz";
 let base = 0, z = null, latOff = null, lonOff = null;
 let renderer, scene, camera, controls, terrainMesh, dynamic, labels = [], masts = {};
 let mapCache = {};                                 // ground kind -> { canvas, z, x0, y0 } for the current strip
 let mapState = "none";
 
-try { const v = JSON.parse(localStorage.getItem("splat3d") || "{}"); if (v.exag) exag = v.exag; if (v.ground) ground = v.ground; if (v.fres) fresMode = v.fres; } catch { }
-function save() { try { localStorage.setItem("splat3d", JSON.stringify({ exag, ground, fres: fresMode })); } catch { } }
+function save() { }   // (choices are not remembered between windows)
 
 // ---------- units ----------
 const metric = () => S && S.metric;
@@ -56,6 +57,10 @@ function init() {
     if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
     const k = { "1": "rx", "2": "tx", "3": "side", "4": "over" }[e.key];
     if (k) setView(k); else if (e.key === "r" || e.key === "R") setView(view); else if (e.key === "F1") { e.preventDefault(); post({ type: "help" }); }
+    else if (e.key === "g" || e.key === "G") {   // the next ground: colored by height, topographic map, street map
+      const order = ["heights", "topo", "streets"];
+      ground = order[(order.indexOf(ground) + 1) % order.length]; $("ground").value = ground; applyGround();
+    }
     else if (e.key === "+" || e.key === "=" || e.key === "-") {
       exag = Math.min(20, Math.max(1, exag + (e.key === "-" ? -0.5 : 0.5)));
       $("ex").value = exag; $("exv").textContent = `${exag}×`; save(); rebuild(true); report();
@@ -297,7 +302,12 @@ function setView(v) {
     const fit = (size / 2) * 1.2 / (Math.tan((camera.fov * Math.PI) / 360) * Math.max(camera.aspect, 0.3));
     camera.position.set(mid.x, mid.y, Math.max(fit, Zc(S.halfWidthMiles) * 2.5)); controls.target.copy(mid);
   }
-  else { camera.position.set(X(-L * 0.35), mid.y + size * 0.45, Zc(-L * 0.45)); controls.target.copy(mid); }
+  else {
+    // From above and behind the receiver, far enough back that the whole path shows, aimed a little low
+    // so the path sits above the info panel at the bottom of the window.
+    camera.position.set(X(-L * 0.8), mid.y + size * 0.8, Zc(-L * 0.75));
+    controls.target.set(mid.x, mid.y - size * 0.1, mid.z);
+  }
   // Standing exactly on the antenna, step back a hair so the orbit target isn't the camera.
   if (v === "rx" || v === "tx") camera.position.add(new THREE.Vector3().subVectors(camera.position, controls.target).setLength(Math.max(size * 0.002, 0.05)));
   camera.near = Math.max(size * 1e-5, 0.005); camera.far = size * 20 + 1000;
@@ -426,6 +436,14 @@ function render() {
     const vis = !l.hidden && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
     l.el.style.display = vis ? "" : "none";
     if (vis) { l.el.style.left = `${((v.x + 1) / 2) * w}px`; l.el.style.top = `${((1 - v.y) / 2) * h}px`; }
+  }
+  // The obstruction label steps down out of the way of a mast label it would cover.
+  for (const o of labels.filter((l) => l.el.classList.contains("obs") && l.el.style.display !== "none")) {
+    for (const m of labels.filter((l) => l !== o && l.el.style.display !== "none")) {
+      const a = o.el.getBoundingClientRect(), b = m.el.getBoundingClientRect();
+      if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
+        o.el.style.top = `${parseFloat(o.el.style.top) + (b.bottom - a.top) + 4}px`;
+    }
   }
 }
 
