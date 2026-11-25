@@ -257,14 +257,14 @@ public class GraphDataTests
         var g = P("P03");
         Assert.Equal("SPLAT! Path Profile Between Legion_Hall and K4HTA (69.41° azimuth)\nWith First Fresnel Zone", g.Title);
         Assert.Equal("Distance Between Legion_Hall and K4HTA (3.73 miles)", g.XLabel);
-        Assert.Equal((-310.712, 28.730), g.YRange);
-        Assert.Equal((-601.686, -262.244), g.Y2Range);
+        Assert.Equal((-310.694, 28.738), g.YRange);      // FIX F1 golden (upstream: -310.712, 28.730)
+        Assert.Equal((-601.669, -262.237), g.Y2Range);   // (upstream: -601.686, -262.244)
         Assert.Equal((-0.5, 4.0), g.XRange);
         Assert.Equal(new[] { "Point-to-Point Profile", "Line of Sight Path", "Earth's Curvature Contour", "First Fresnel Zone (146.685 MHz)", "60% of First Fresnel Zone" },
                      g.Series.Select(s => s.Title));
         Assert.Equal(new[] { false, false, true, false, false }, g.Series.Select(s => s.RightAxis));
         Assert.Equal(83, g.Series[0].Points.Count);
-        Assert.Equal((0.045936, -21.570475), g.Series[0].Points[1]);
+        Assert.Equal((0.045936, -21.570265), g.Series[0].Points[1]);   // FIX F1 golden (upstream: -21.570475)
         Assert.Equal(82, g.Series[2].Points.Count);
     }
 

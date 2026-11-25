@@ -274,7 +274,9 @@ public partial class MainWindow
         foreach (var (kind, view, err) in new[] { (GraphKind.Profile, GraphProfile, ErrProfile), (GraphKind.Elevation, GraphElevation, ErrElevation),
                                                   (GraphKind.Height, GraphHeight, ErrHeight), (GraphKind.Loss, GraphLoss, ErrLoss) })
         {
-            view.Data = r.Graphs.TryGetValue(kind, out var g) ? g : null;
+            // SPLAT!'s loss graph runs from the transmitter; the other three from the receiver.
+            string rxEnd = $"{s.RxName} (receiver)", txEnd = $"{s.TxName} (transmitter)";
+            view.Show(r.Graphs.TryGetValue(kind, out var g) ? g : null, kind == GraphKind.Loss ? (txEnd, rxEnd) : (rxEnd, txEnd));
             err.Text = r.GraphErrors.TryGetValue(kind, out var m) ? $"The {PathJob.Describe(kind)} graph couldn't be drawn: {m}" : "";
             err.Visibility = err.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         }

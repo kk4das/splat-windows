@@ -22,18 +22,25 @@ public sealed class GraphView : FrameworkElement
     };
 
     GraphData? _data;
+    (string Left, string Right)? _ends;
     Point? _mouse;
 
-    public GraphData? Data
+    public GraphData? Data => _data;
+
+    /// <summary>
+    /// Shows a graph. <paramref name="ends"/> names the stations at the left and right ends of the
+    /// distance axis, written under it. SPLAT!'s titles say "Between A and B" for every graph, but
+    /// the terrain, elevation and height graphs start at the receiver and the loss graph at the
+    /// transmitter, so the titles alone don't say which end is which.
+    /// </summary>
+    public void Show(GraphData? data, (string Left, string Right)? ends = null)
     {
-        get => _data;
-        set
-        {
-            _data = value;
-            AutomationProperties.SetName(this, value == null ? "No graph" :
-                $"{value.Title.Replace('\n', ' ')}: {value.Series.Count} line(s), {value.Series.Sum(s => s.Points.Count)} points");
-            InvalidateVisual();
-        }
+        _data = data;
+        _ends = data == null ? null : ends;
+        AutomationProperties.SetName(this, data == null ? "No graph" :
+            $"{data.Title.Replace('\n', ' ')}: {data.Series.Count} line(s), {data.Series.Sum(s => s.Points.Count)} points" +
+            (_ends is { } e ? $"; left end {e.Left}, right end {e.Right}" : ""));
+        InvalidateVisual();
     }
 
     public static readonly DependencyProperty ForegroundProperty =
@@ -103,7 +110,8 @@ public sealed class GraphView : FrameworkElement
         title.TextAlignment = TextAlignment.Center;
         var legend = d.Series.Select((s, i) => (s, i)).Where(t => t.s.Title.Length > 0).ToList();
         double legendRows = Math.Ceiling(legend.Count / 2.0);
-        double left = 74, right = y2 ? 74 : 24, top = title.Height + 14, bottom = 44 + legendRows * 18;
+        double endRow = _ends != null ? 18 : 0;
+        double left = 74, right = y2 ? 74 : 24, top = title.Height + 14, bottom = 44 + endRow + legendRows * 18;
         var plot = new Rect(left, top, Math.Max(10, W - left - right), Math.Max(10, H - top - bottom));
 
         var (x0, x1) = d.XRange ?? Auto(d.Series.SelectMany(s => s.Points.Select(p => p.X)));
@@ -158,6 +166,16 @@ public sealed class GraphView : FrameworkElement
         dc.DrawText(yl, new Point(14, plot.Top + plot.Height / 2 - 4));
         dc.Pop();
 
+        // Which station is at each end of the distance axis, on its own row under the x label.
+        if (_ends is { } ends)
+        {
+            var el = Text("◂ " + ends.Left, 11.5, true);
+            var er = Text(ends.Right + " ▸", 11.5, true);
+            double ey = plot.Bottom + 38;
+            dc.DrawText(el, new Point(plot.Left, ey));
+            dc.DrawText(er, new Point(Math.Max(plot.Left + el.Width + 12, plot.Right - er.Width), ey));
+        }
+
         // The lines, clipped to the plot.
         dc.PushClip(new RectangleGeometry(plot));
         for (int i = 0; i < d.Series.Count; i++)
@@ -178,7 +196,7 @@ public sealed class GraphView : FrameworkElement
         for (int k = 0; k < legend.Count; k++)
         {
             var (s, i) = legend[k];
-            double lx = plot.Left + (k % 2) * plot.Width / 2, ly = plot.Bottom + 40 + (k / 2) * 18;
+            double lx = plot.Left + (k % 2) * plot.Width / 2, ly = plot.Bottom + 40 + endRow + (k / 2) * 18;
             dc.DrawLine(new Pen(new SolidColorBrush(Palette[i % Palette.Length]), 2.5), new Point(lx, ly + 8), new Point(lx + 26, ly + 8));
             dc.DrawText(Text(s.Title + (s.RightAxis ? " (right axis)" : ""), 11), new Point(lx + 32, ly));
         }

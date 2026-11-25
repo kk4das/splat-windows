@@ -24,8 +24,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $inputs = Join-Path $root 'tests\cases\inputs'
-$golden = Join-Path $root 'data\golden-linux'
-$goldenG5 = Join-Path $root 'data\golden-linux-g5'
+# FIX F1 (2026-11-25): the Linux reference built with this port's ElevationAngle() fix and nothing else
+# (scripts\linux-ref\linux_f1.sh). The unmodified-upstream runs stay in data\golden-linux and data\golden-linux-g5.
+$golden = Join-Path $root 'data\golden-linux-f1'
+$goldenG5 = Join-Path $root 'data\golden-linux-g5-f1'
 $Work = (New-Item -ItemType Directory -Force $Work).FullName
 $run = New-Item -ItemType Directory (Join-Path $Work (Get-Date -Format 'yyyyMMdd-HHmmss'))
 $jobs = New-Item -ItemType Directory (Join-Path $run 'jobs')

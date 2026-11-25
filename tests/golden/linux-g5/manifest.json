@@ -1,8 +1,8 @@
 {
  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
  "python": "3.13.5",
- "bin": "/opt/splat-bin",
- "started": "2026-11-23 20:28:35 -0500",
+ "bin": "/opt/f1-bin",
+ "started": "2026-11-25 14:53:47 -0500",
  "cases": {
   "C01": {
    "program": "srtm2sdf",
@@ -18,7 +18,7 @@
     0,
     0
    ],
-   "seconds": 2.93,
+   "seconds": 2.7,
    "files": {
     "38:39:76:77.sdf": {
      "sha256": "9185a7bb42eff9ef69011bfb0867850690e819d36ffaf78aac44ce0c096f1d79",
@@ -66,7 +66,7 @@
     "-kml"
    ],
    "exit": 0,
-   "seconds": 0.07,
+   "seconds": 0.06,
    "files": {
     "K4HTA-site_report.txt": {
      "sha256": "9696d25d362d719c768d47571f3dc357695c8b86948548e918c55752b043f7a6",
@@ -112,7 +112,7 @@
      "size": 7573
     },
     "K4HTA_pattern-to-Legion_Hall.txt": {
-     "sha256": "6cecc79672f57ee8fdf8a10928b32cc0c8988a69c0789e9125916a54baadcfe8",
+     "sha256": "7cd32168171094e6384936b4fec3398bd7644c0cace42042539f8b086abd6353",
      "size": 2966
     },
     "stdout.txt": {
@@ -140,7 +140,7 @@
     "-kml"
    ],
    "exit": 0,
-   "seconds": 8.63,
+   "seconds": 8.58,
    "files": {
     "K4HTA_pattern-site_report.txt": {
      "sha256": "bdc855c5400dfcf69f53fa21c18bb32b0d1a2ebb326c16313ece46593b13b8fe",
@@ -185,7 +185,7 @@
     "-kml"
    ],
    "exit": 0,
-   "seconds": 1.67,
+   "seconds": 1.72,
    "files": {
     "K4HTA-site_report.txt": {
      "sha256": "c2089ca77c62dce1c35e238e9f7230089946ed9bdf6a37e2382dd844b2e2a3ed",
@@ -206,5 +206,5 @@
    }
   }
  },
- "finished": "2026-11-23 20:28:48 -0500"
+ "finished": "2026-11-25 14:54:00 -0500"
 }

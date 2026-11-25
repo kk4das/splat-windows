@@ -33,6 +33,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $inputs = Join-Path $root 'tests\cases\inputs'
+# Since FIX F1 (2026-11-25) these fixtures come from the Linux reference with the ElevationAngle() fix
+# (scripts\linux-ref\linux_f1.sh); tests\golden\README.md lists the files that changed.
 $golden = Join-Path $root 'tests\golden\linux'
 $goldenG5 = Join-Path $root 'tests\golden\linux-g5'
 if (-not $Sdf3) { $Sdf3 = Join-Path $root 'data\sdf3' }

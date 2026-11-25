@@ -1,0 +1,37 @@
+diff --git a/src/splat.cpp b/src/splat.cpp
+index a4b1806..d10a1f6 100644
+--- a/src/splat.cpp
++++ b/src/splat.cpp
+@@ -586,16 +586,27 @@ double ElevationAngle(struct site source, struct site destination)
+ 	   (downtilt), as referenced to a normal to the center of
+ 	   the earth. */
+ 	   
+-	register double a, b, dx;
++	/* SPLATWIN FIX F1: upstream applied the Law of Cosines with
++	   dx, the distance along the ground, as the side of the triangle
++	   between the two points.  That side is really the straight line
++	   between them, which is longer, so upstream overstated every
++	   angle, by an amount that grows as the height difference
++	   approaches the distance: 237 feet from a 240-foot tower it
++	   gives -72.9 degrees where the true angle is -43.7, and closer
++	   in, acos() of a value over 1 returns NaN, which ends up in
++	   -e graphs as "-nan".  The angle is now worked out exactly from
++	   the center angle between the points, cangle, measured the way
++	   GraphHeight() does (5280*Distance/earthradius), so -h's line
++	   of sight now ends exactly on the far antenna. */
++
++	register double a, b, cangle;
+ 
+ 	a=GetElevation(destination)+destination.alt+earthradius;
+ 	b=GetElevation(source)+source.alt+earthradius;
+ 
+- 	dx=5280.0*Distance(source,destination);
++	cangle=5280.0*Distance(source,destination)/earthradius;
+ 
+-	/* Apply the Law of Cosines */
+-
+-	return ((180.0*(acos(((b*b)+(dx*dx)-(a*a))/(2.0*b*dx)))/PI)-90.0);
++	return ((180.0*atan2(a*cos(cangle)-b,a*sin(cangle)))/PI);
+ }
+ 
+ void ReadPath(struct site source, struct site destination)

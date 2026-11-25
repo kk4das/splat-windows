@@ -73,13 +73,14 @@ public static class SplatGeo
 
     public static double Azimuth(SplatSite s, SplatSite d) => Azimuth(s.Lat, s.Lon, d.Lat, d.Lon);
 
-    /// <summary>ElevationAngle: degrees of elevation of the destination seen from the source (earth radius EARTHRADIUS).</summary>
+    /// <summary>ElevationAngle: degrees of elevation of the destination seen from the source (earth radius EARTHRADIUS),
+    /// as corrected in this build's splat.cpp (SPLATWIN FIX F1: exact, from the center angle; upstream's could give NaN).</summary>
     public static double ElevationAngle(SplatSite source, SplatSite destination, Func<double, double, double> elevation)
     {
         double a = elevation(destination.Lat, destination.Lon) + destination.Alt + EarthRadius;
         double b = elevation(source.Lat, source.Lon) + source.Alt + EarthRadius;
-        double dx = 5280.0 * Distance(source, destination);
-        return (180.0 * (Math.Acos(((b * b) + (dx * dx) - (a * a)) / (2.0 * b * dx))) / PI) - 90.0;
+        double cangle = 5280.0 * Distance(source, destination) / EarthRadius;
+        return (180.0 * Math.Atan2(a * Math.Cos(cangle) - b, a * Math.Sin(cangle))) / PI;
     }
 
     /// <summary>SPLAT!'s ARRAYSIZE for this build (build.ps1: standard 64 pages, HD 16 pages).</summary>

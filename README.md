@@ -59,6 +59,14 @@ Linux results (`scripts\gui_path_equiv.ps1`, `scripts\gui_coverage_equiv.ps1`). 
 also tested on a clean Windows (Windows Sandbox) with nothing else installed. The evidence is in
 [`reports/`](reports) and [`tests/results/`](tests/results).
 
+**One deliberate fix.** SPLAT!'s elevation-angle calculation overstates angles close to an antenna
+and can fail outright ("nan" in the elevation graph) near a tall tower. This build calculates the
+angle exactly ([reported upstream](https://github.com/jmcmellen/splat/issues/15); the change is
+marked `SPLATWIN FIX F1` in `src/splat.cpp`). It moves a path report's depression angle by at
+most a unit in the last digit and the height graph by hundredths of a foot; maps, path loss and
+obstructions are unchanged. The Linux reference was rebuilt with the same fix and nothing else,
+and the comparisons above are made against it ([`tests/golden/README.md`](tests/golden/README.md)).
+
 ---
 
 ## Using SPLAT! from the command line

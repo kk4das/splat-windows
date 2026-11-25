@@ -123,10 +123,10 @@ try {
     Check ($help -eq 'Map shows the path with 3 obstruction mark(s).') 'map drew the path and 3 obstructions' $help
 
     # 4. The four graphs, drawn in the app.
-    $want = @{ 'Terrain profile' = @('GraphProfile', '*Terrain Profile Between KK4DAS and K4HTA*1 line(s)*');
-               'Elevation angle' = @('GraphElevation', '*Elevation Profile Between KK4DAS and K4HTA*2 line(s)*');
-               'Height and Fresnel zone' = @('GraphHeight', '*Path Profile Between KK4DAS and K4HTA*With First Fresnel Zone*5 line(s)*');
-               'Path loss' = @('GraphLoss', '*Loss Profile Along Path Between KK4DAS and K4HTA*1 line(s)*') }
+    $want = @{ 'Terrain profile' = @('GraphProfile', '*Terrain Profile Between KK4DAS and K4HTA*1 line(s)*left end KK4DAS (receiver), right end K4HTA (transmitter)');
+               'Elevation angle' = @('GraphElevation', '*Elevation Profile Between KK4DAS and K4HTA*2 line(s)*left end KK4DAS (receiver), right end K4HTA (transmitter)');
+               'Height and Fresnel zone' = @('GraphHeight', '*Path Profile Between KK4DAS and K4HTA*With First Fresnel Zone*5 line(s)*left end KK4DAS (receiver), right end K4HTA (transmitter)');
+               'Path loss' = @('GraphLoss', '*Loss Profile Along Path Between KK4DAS and K4HTA*1 line(s)*left end K4HTA (transmitter), right end KK4DAS (receiver)') }
     foreach ($t in $want.Keys) {
         Tab $t
         $g = ById $want[$t][0]

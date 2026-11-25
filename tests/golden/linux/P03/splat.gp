@@ -1,6 +1,6 @@
 set grid
-set yrange [-310.712 to 28.730]
-set y2range [-601.686 to -262.244]
+set yrange [-310.694 to 28.738]
+set y2range [-601.669 to -262.237]
 set xrange [-0.5 to 4.000]
 set encoding iso_8859_1
 set term png

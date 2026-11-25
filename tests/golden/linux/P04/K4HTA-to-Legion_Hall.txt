@@ -9,7 +9,7 @@ Ground elevation: 344.49 feet AMSL
 Antenna height: 240.00 feet AGL / 584.49 feet AMSL
 Distance to Legion_Hall: 3.73 miles
 Azimuth to Legion_Hall: 249.45 degrees
-Depression angle to Legion_Hall: -0.6317 degrees
+Depression angle to Legion_Hall: -0.6316 degrees
 Depression angle to the first obstruction: -0.6286 degrees
 
 ---------------------------------------------------------------------------

@@ -428,6 +428,31 @@ Add the project folder to the Nightly Backup job (owner action, or Code with app
 `data\` can be re-downloaded and needn't be backed up if space matters.
 
 ## Change log
+- **2026-11-25 — Path graphs name the station at each end** (owner: "fix the profile labels").
+  KA4CDN read his own ground elevation at the wrong end of the terrain profile: SPLAT!'s titles say
+  "Between RX and TX" for all four graphs, but the terrain, elevation and height graphs start at the
+  receiver (x = 0) and the loss graph at the transmitter. Each graph now has a row under its
+  distance axis, "◂ <name> (receiver)" at the left and "<name> (transmitter) ▸" at the right
+  (reversed for the loss graph), also in its accessible name. SPLAT!'s own graph files are
+  unchanged. Unit tests 326/326; path window test 41/41 (now checks the end labels).
+- **2026-11-25 — FIX F1: SPLAT!'s ElevationAngle() corrected** (owner: "lets correct it for our
+  build and submit an issue on the SPLAT! github"). Club member KA4CDN's elevation graph failed
+  ("profile.gp, line 1, isn't two numbers: 0.044882 -nan(ind)") on a path to K4HTA's 240 ft
+  antenna. Upstream's Law of Cosines used the ground distance as the chord, so angles near an
+  antenna were overstated (-72.9 instead of -43.7 at 237 ft) and acos(>1) gave NaN. Now exact
+  (atan2 from the center angle, as GraphHeight measures it), in `src/splat.cpp` and the C# mirror
+  `SplatGeo.ElevationAngle`. **This departs from "unmodified upstream is the oracle"**, so a second
+  Linux reference was built with only this function changed (`scripts/linux-ref/linux_f1.sh`,
+  `/opt/splat-f1` in `splat-ref`): 12 of 128 files differ from upstream, all elevation-angle values
+  (P03/P04/M06/P10 depression angle -0.6317 -> -0.6316; P03/P04 height-graph data). Goldens:
+  `data/golden-linux-f1`, `data/golden-linux-g5-f1`; tracked fixtures updated
+  (`tests/golden/README.md`); `gui_coverage_equiv.ps1` points at the F1 sets. Checks: Stage 1 and
+  G5 suites EQUIVALENT to the F1 reference (against unmodified upstream, the 14 problems are only
+  the F1 values: three reports' depression angle, P03/P04 height-graph data up to 0.017 ft, and the
+  graph pictures of those two cases), unit tests 326/326, path and coverage gates EQUIVALENT, path window test
+  41/41, 3D window test 30/30. Filed upstream as https://github.com/jmcmellen/splat/issues/15.
+  Also from KA4CDN: his "wrong ground elevation" was the profile's left end, which is the
+  receiver (SPLAT! plots receiver to transmitter); not a terrain error. **Not pushed** (owner's hold).
 - **2026-11-24 — 3D view opens in the overview, 10x, ground colored by height** (owner). Nothing is
   remembered between windows; key G switches the ground. **Not pushed:** the owner holds GitHub
   changes until club members reply on 0.9.1.
