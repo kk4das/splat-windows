@@ -423,11 +423,53 @@ coverage map is shown in the window, with a button that opens it in Google Earth
 8. **Watch for churn.** If floating-point output differs, measure and report it after 2–3 hypotheses;
    don't keep toggling compiler flags.
 
+## Backlog
+Work that has been raised but not yet asked for or scheduled. **Keep this list current:** add an
+item when an idea, request or deferred fix comes up. When one is done, remove it and record it in
+the change log; when one is dropped, remove it and say why in the change log. Each item says who
+raised it, when, and what it waits on. Nothing here is built until the owner asks.
+
+**Waiting on club feedback**
+- **Push to GitHub** (owner, after 0.9.1: hold "until we get initial replies from club members").
+  Local commits not yet pushed: FIX F1 and the path-graph end labels (`1566679`). The 0.9.2-preview1
+  review zip (`release\review\`) went to KA4CDN for review on 2026-11-25.
+
+**Requests from club members (KA4CDN, 2026-11-25 email on 0.9.1)**
+- Click a point on the terrain profile to show that spot on the map's path line.
+- Antenna-pattern help: explain that SPLAT! interpolates between the directions in an `.az` file, so
+  a few lines are enough, not 360. Possibly a simple pattern maker (beamwidth, front-to-back).
+- SPLAT!'s 20 MHz lower frequency limit: say so in the radio settings and their help. Also explain
+  the ITWOM warning at 20.1 MHz, where a graph is still drawn.
+- The "Load from a .lrp file…" button: clearer wording, or move it. Explain it in the "What does this
+  mean" help.
+- Show both stations' ground elevations in the path summary.
+
+**Requests from the repeater trustee (KD4MM, 2026-11-25)**
+- Turn dBµV/m into something members can check their station against: dBm at the radio for a given
+  antenna and feed-line loss, with what to expect, which also answers talk-in. The recommendations
+  were shared as a private artifact; nothing is built yet.
+
+**Engine (upstream SPLAT!)**
+- Other places that use the same arc-for-chord shortcut as FIX F1: ElevationAngle2,
+  ObstructionAnalysis, PlotLOSPath, PlotLRPath and the KML writer. These are cosine comparisons, with
+  no NaN, but they decide obstructions and coverage. They are left as upstream and named in
+  jmcmellen/splat#15. Changing them would be a deliberate deviation needing a rebuilt Linux
+  reference, as FIX F1 did. Watch the issue for a reply.
+
+**After 1.0 is published**
+- Review other SPLAT! forks for fixes and features worth adopting, starting with
+  https://github.com/hoche/splat (owner, 2026-11-25). Compare each fork with this port and list
+  candidates, with their effect on Linux equivalence. Check whether any fork already fixes the engine
+  item above.
+
 ## Backup
 Add the project folder to the Nightly Backup job (owner action, or Code with approval). Terrain data in
 `data\` can be re-downloaded and needn't be backed up if space matters.
 
 ## Change log
+- **2026-11-25 — Backlog section added** (owner: "update the runbook so that it keeps track of
+  backlog issues"). It holds raised-but-not-scheduled work, seeded with the push hold, KA4CDN's and
+  KD4MM's requests, the remaining arc-for-chord spots, and the post-1.0 fork review.
 - **2026-11-25 — Path graphs name the station at each end** (owner: "fix the profile labels").
   KA4CDN read his own ground elevation at the wrong end of the terrain profile: SPLAT!'s titles say
   "Between RX and TX" for all four graphs, but the terrain, elevation and height graphs start at the
