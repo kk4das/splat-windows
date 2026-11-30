@@ -430,11 +430,9 @@ the change log; when one is dropped, remove it and say why in the change log. Ea
 raised it, when, and what it waits on. Nothing here is built until the owner asks.
 
 **Waiting on club feedback**
-- **Push to GitHub and publish 0.9.2** (owner, after 0.9.1: hold "until we get initial replies from
-  club members"). No member replies by 2026-11-30. Local commits not yet pushed: FIX F1, the
-  path-graph end labels, the Backlog section and 0.9.2. The 0.9.2-preview1 review zip
-  (`release\review\`) went to KA4CDN on 2026-11-25. Plan: send the club 0.9.2 ("fixes what Mike
-  found"), then push and publish.
+- **Club feedback on 0.9.2** (published 2026-11-30; the e-mail to the whole club was drafted the
+  same day for the owner to send). Members' replies decide what goes into 1.0 besides the trustee's
+  feature below.
 
 **Requests from club members (KA4CDN, 2026-11-25 email on 0.9.1)**
 - A simple antenna-pattern maker (beamwidth and front-to-back in, `.az` file out). Held at the
@@ -468,6 +466,13 @@ Add the project folder to the Nightly Backup job (owner action, or Code with app
 `data\` can be re-downloaded and needn't be backed up if space matters.
 
 ## Change log
+- **2026-11-30 — 0.9.2 published** (owner: "push 0.9.2 to github and prepare a draft email to the
+  club"). Pushed main (5 held commits plus a README update: "0.9.x is a preview", graphs point to
+  the map; a CRLF slip in that README commit fixed in the next). Tagged v0.9.2 at `72f4b60`, the
+  build commit. GitHub pre-release with the zip and its .sha256; the downloaded zip matches
+  33302e3b…3416. With every release a pre-release, the README's "latest release" link opens the
+  release list (newest first). Club e-mail drafted for the whole club, written for members new to
+  the app, with a short "what's new" for the testers.
 - **2026-11-30 — 0.9.2: KA4CDN's requests** (owner: "go ahead with build 0.9.2 as proposed", after
   the backlog review). Besides FIX F1 and the graph end labels (`1566679`):
   - The path summary gives each station's ground elevation and antenna height, as SPLAT! read them.
