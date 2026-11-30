@@ -483,7 +483,9 @@ Add the project folder to the Nightly Backup job (owner action, or Code with app
   - The pattern maker was held (see Backlog).
   - Checks: unit tests 334/334; path window test 47/47, with new checks for each item, including
     real-mouse hover and pin (`-Shot` now pins a point first); coverage window test 52/52; 3D window
-    test 30/30. The engine is unchanged since FIX F1.
+    test 30/30. The engine is unchanged since FIX F1. Windows Sandbox clean-PC test of the release
+    zip (SHA-256 33302e3b…3416): all passed, path report and LOS map identical to Linux
+    (`tests/results/release-0.9.2-sandbox-clean-pc.txt`).
 - **2026-11-25 — Backlog section added** (owner: "update the runbook so that it keeps track of
   backlog issues"). It holds raised-but-not-scheduled work, seeded with the push hold, KA4CDN's and
   KD4MM's requests, the remaining arc-for-chord spots, and the post-1.0 fork review.
