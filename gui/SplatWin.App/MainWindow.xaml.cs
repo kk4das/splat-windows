@@ -126,6 +126,15 @@ public partial class MainWindow : Window
                 System.Windows.Automation.AutomationProperties.SetHelpText(Web,
                     $"Map shows the path with {doc.RootElement.GetProperty("obstructions").GetInt32()} obstruction mark(s).");
                 break;
+            case "path-point":   // 0.9.2: a graph point marked on the map, or the pinned one removed there
+                {
+                    string kind = doc.RootElement.GetProperty("kind").GetString() ?? "";
+                    string? text = doc.RootElement.TryGetProperty("text", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString() : null;
+                    if (kind == "pin-removed") SetGraphPin(null);
+                    else if (text != null)   // a mark removed leaves the last note (such as the path's own) alone
+                        System.Windows.Automation.AutomationProperties.SetHelpText(Web, $"Map marks the graph's {kind} point: {text}.");
+                }
+                break;
             case "probe":   // a click on the map while a coverage map is shown
                 {
                     double lat = doc.RootElement.GetProperty("lat").GetDouble(), lon = doc.RootElement.GetProperty("lon").GetDouble();

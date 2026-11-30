@@ -62,7 +62,7 @@ public partial class MainWindow
         var r = tx.Radio ?? new RadioSettings();
         RadioHint.Text = tx.Radio != null
             ? $"Saved with {tx.Name}. Changes are saved with it when you click Analyze."
-            : $"Not set for {tx.Name} yet. Enter them (or load a .lrp file); they are saved with {tx.Name} when you click Analyze.";
+            : $"Not set for {tx.Name} yet. Enter them (the frequency and ERP are usually all you need); they are saved with {tx.Name} when you click Analyze.";
         RadioHint.Text += tx.Pattern != null ? $" Antenna pattern: {tx.Pattern.Describe()}." : " Antenna: the same in all directions (add a pattern with Edit…).";
         FillRadio(r);
     }
@@ -255,7 +255,11 @@ public partial class MainWindow
             ? "Line of sight: clear of terrain."
             : $"Line of sight: blocked by terrain at {s.Obstructions.Count} point(s), marked red on the map.";
         var rows = new List<string>();
-        void Row(string label, string? v) { if (v != null) rows.Add($"{label,-17}{v}"); }
+        void Row(string label, string? v) { if (v != null) rows.Add((label.Length >= 17 ? label + " " : label.PadRight(17)) + v); }
+        // 0.9.2 (KA4CDN): each station's ground elevation, as SPLAT! read it from the terrain, with
+        // the antenna above it, so the ends of the profile graph can be checked against them.
+        static string? Ground(string? ground, string? antenna) =>
+            ground == null ? null : antenna == null ? ground : $"{ground}, antenna {antenna.Split(" / ")[0]}";
         Row($"Signal at {Short(s.RxName)}:", s.SignalPower);
         Row("Field strength:", s.FieldStrength);
         Row("Path loss:", s.PathLoss == null ? null : $"{s.PathLoss} ({s.Model})");
@@ -264,10 +268,12 @@ public partial class MainWindow
         Row("Mode:", s.Mode);
         Row("Frequency:", s.Frequency);
         Row("TX ERP:", s.Erp);
+        Row($"Ground, {Short(s.TxName)}:", Ground(s.TxGround, s.TxAntenna));
+        Row($"Ground, {Short(s.RxName)}:", Ground(s.RxGround, s.RxAntenna));
         SumNumbers.Text = string.Join("\n", rows);
         bool warn = s.ErrorNumber is > 0;
         SumWarning.Visibility = warn ? Visibility.Visible : Visibility.Collapsed;
-        SumWarning.Text = warn ? $"{s.Model} error number {s.ErrorNumber}. {s.ErrorNote}" : "";
+        SumWarning.Text = warn ? $"{s.Model} error number {s.ErrorNumber}. {s.ErrorNote}\n{ModelWarnings.Explain(s.ErrorNumber)}" : "";
         SumClearance.Text = string.Join("\n", s.Clearance);
         SummaryBox.Visibility = Visibility.Visible;
 
@@ -296,7 +302,58 @@ public partial class MainWindow
                 obstructions = s.Obstructions.Select(o => new { lat = o.Lat, lon = o.Lon, label = $"Obstruction: {o.Height}, {o.Distance} from {s.RxName}" }),
             };
             _ = Web.CoreWebView2.ExecuteScriptAsync($"window.splat.showPath({JsonSerializer.Serialize(msg)})");
+            _graphEnds = ((rx.Lat, rx.Lon), (tx.Lat, tx.Lon), s.RxName, s.TxName);
         }
+        else _graphEnds = null;
+        SetGraphPin(null);
+        if (!_graphLinks)
+        {
+            _graphLinks = true;
+            foreach (var v in new[] { GraphProfile, GraphElevation, GraphHeight, GraphLoss })
+            {
+                v.Hovered += (g, x) => ShowGraphPoint(x is double d ? FromRx(g, d) : null, false);
+                v.Clicked += (g, x) => SetGraphPin(FromRx(g, x));
+            }
+        }
+    }
+
+    // ---- 0.9.2 (KA4CDN): a point on a path graph, shown on the map ----
+    // A point is kept as its fraction of the way from the receiver to the transmitter, so the same
+    // place can be marked on every graph: the loss graph runs the other way (from the transmitter).
+    ((double Lat, double Lon) Rx, (double Lat, double Lon) Tx, string RxName, string TxName)? _graphEnds;
+    double? _graphPin;
+    bool _graphLinks;
+
+    double? FromRx(GraphView g, double x)
+    {
+        if (g.Data == null || GraphPosition.PathLength(g.Data.XLabel) is not { } len) return null;
+        double f = Math.Clamp(x / len.Length, 0, 1);
+        return g == GraphLoss ? 1 - f : f;
+    }
+
+    void SetGraphPin(double? fromRx)
+    {
+        _graphPin = fromRx;
+        foreach (var v in new[] { GraphProfile, GraphElevation, GraphHeight, GraphLoss })
+            v.PinnedX = fromRx is double f && v.Data != null && GraphPosition.PathLength(v.Data.XLabel) is { } len
+                ? (v == GraphLoss ? 1 - f : f) * len.Length : null;
+        ShowGraphPoint(fromRx, true);
+    }
+
+    /// <summary>Marks the point on the map: the mouse's point (it goes when the mouse leaves the graph) or the pinned one.</summary>
+    void ShowGraphPoint(double? fromRx, bool pin)
+    {
+        if (!_pageReady || Web.CoreWebView2 == null) return;
+        object? p = null;
+        var g = new[] { GraphProfile, GraphElevation, GraphHeight, GraphLoss }.Select(v => v.Data).FirstOrDefault(d => d != null);
+        if (fromRx is double f && _graphEnds is { } e && g != null && GraphPosition.PathLength(g.XLabel) is { } len
+            && GraphPosition.At(g.XLabel, f * len.Length, e.Rx, e.Tx) is { } at)
+        {
+            var c = CultureInfo.CurrentCulture;
+            p = new { lat = at.Lat, lon = at.Lon,
+                      text = $"{(f * len.Length).ToString("0.00", c)} {len.Unit} from {e.RxName}, {((1 - f) * len.Length).ToString("0.00", c)} {len.Unit} from {e.TxName}" };
+        }
+        _ = Web.CoreWebView2.ExecuteScriptAsync($"window.splat.pathPoint({JsonSerializer.Serialize(pin ? "pin" : "hover")}, {JsonSerializer.Serialize(p)})");
     }
 
     void Udt_Click(object sender, RoutedEventArgs e)

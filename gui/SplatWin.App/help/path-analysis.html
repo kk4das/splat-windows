@@ -30,7 +30,23 @@ for each graph; it takes a few seconds. <span class="ui">Cancel</span> stops it.
       the extra the terrain causes.</li>
   <li><b>Mode</b>: how the model says the signal gets there (for example line of sight, single or
       double horizon diffraction).</li>
-  <li>A red line appears if the model reported a problem with the inputs.</li>
+  <li><b>Ground</b>: each station's ground elevation, as SPLAT! read it from the terrain, with its
+      antenna height above that ground. These are the heights at the two ends of the terrain profile.</li>
+  <li><b>A red warning</b> appears if the model reported a problem, with what it means:
+    <ul>
+      <li><i>Error 1, "nearly out of range"</i>: something is near the edge of what the model was built
+          for, most often a frequency from 20 to 40 MHz or above 10 GHz, an antenna lower than about
+          3 ft or higher than about 3,300 ft, or a path longer than about 620 miles. Use the numbers
+          as a rough guide.</li>
+      <li><i>Error 2</i>: SPLAT! replaced a setting it couldn't use with its default.</li>
+      <li><i>Error 3, "a combination of parameters is out of range"</i>: the terrain makes the path
+          unusual for the model, such as a steep angle to the horizon or a hill right beside an
+          antenna. Common on short, hilly paths, especially with Longley-Rice. The terrain and
+          line-of-sight results are still right; the loss may be well off. Try the other model.</li>
+      <li><i>Error 4 and up, "out of range"</i>: something is outside what the model accepts, such as
+          a frequency below 20 MHz, a path shorter than about 0.6 miles or an antenna under about
+          1.6 ft. Don't rely on the loss and signal numbers.</li>
+    </ul></li>
   <li><b>Clearance</b>: how high the receiver's antenna would have to be to see past the terrain, to
       clear the first Fresnel zone, and to clear the chosen percentage of it (60% is the usual rule
       for a path with no extra loss).</li>
@@ -46,7 +62,9 @@ above sea level and its distance from the receiver. The same list is in the
 obstruction (diffraction) at a cost, which SPLAT! includes in the path loss.</p>
 
 <h2 id="graphs">The graphs</h2>
-<p>The tabs under the map are SPLAT!'s graphs, drawn by the app from SPLAT!'s data:</p>
+<p>The tabs under the map are SPLAT!'s graphs, drawn by the app from SPLAT!'s data. <b>Under each
+graph, the station at each end is named</b>: the terrain, elevation and height graphs start at the
+receiver on the left, and the path loss graph starts at the transmitter.</p>
 <ul>
   <li><span class="ui">Terrain profile</span>: the ground's height along the path.</li>
   <li><span class="ui">Elevation angle</span>: the angle up (or down) to the terrain along the path,
@@ -57,6 +75,10 @@ obstruction (diffraction) at a cost, which SPLAT! includes in the path loss.</p>
   <li><span class="ui">Path loss</span>: the loss along the path, by distance.</li>
   <li><span class="ui">Report</span>: SPLAT!'s complete report, as it wrote it.</li>
 </ul>
+<p id="graph-map"><b>Point at a graph to find the place on the map.</b> Moving the mouse over a graph
+moves a marker along the path on the map, labeled with its distance from each station. Click to pin
+it: it stays on the map, and a dashed orange line marks the same place on every graph. Click another
+place to move it, or click the pinned marker on the map to remove it.</p>
 
 <h2 id="3d">In 3D</h2>
 <p><span class="ui">3D view…</span> in the summary shows the terrain along the path in 3D, from either

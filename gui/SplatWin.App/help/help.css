@@ -19,6 +19,7 @@ a { color: var(--accent); }
 p, li, dd { max-width: 74ch; }
 li { margin: 3px 0; }
 code, kbd { font: 13px Consolas, "Cascadia Mono", monospace; background: var(--code-bg); padding: 1px 4px; border-radius: 3px; }
+pre { font: 13px/1.45 Consolas, "Cascadia Mono", monospace; background: var(--code-bg); padding: 8px 12px; border-radius: 3px; overflow-x: auto; }
 .ui { font-weight: 600; }                     /* a button or label in the app */
 .note, .warn { padding: 8px 12px; border-left: 4px solid; border-radius: 3px; margin: 12px 0; }
 .note { background: var(--note-bg); border-color: var(--note-line); }

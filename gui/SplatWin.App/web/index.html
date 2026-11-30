@@ -117,7 +117,7 @@ window.splat = {
   // The path as a line between the two stations: green when SPLAT! found line of sight, red
   // dashed when terrain blocks it, with SPLAT!'s obstructions as red rings.
   showPath(p) {
-    path.clearLayers();
+    path.clearLayers(); hoverPoint = pinPoint = null;
     const a = [p.tx.lat, p.tx.lon], b = [p.rx.lat, p.rx.lon];
     L.polyline([a, b], p.clear ? { color: "#107c10", weight: 4, opacity: 0.9 }
                                : { color: "#d13438", weight: 4, opacity: 0.9, dashArray: "10 6" })
@@ -130,7 +130,30 @@ window.splat = {
     fitWhenSized(L.latLngBounds([a, b]).pad(0.15));
     post({ type: "path-shown", obstructions: (p.obstructions || []).length });
   },
-  clearPath() { path.clearLayers(); },
+  clearPath() { path.clearLayers(); hoverPoint = pinPoint = null; },
+
+  // ---- 0.9.2: a point on a path graph, marked on the path ----
+  // "hover" follows the mouse over a graph and goes when it leaves; "pin" stays until the next path
+  // or until it is clicked here. p is null to remove the mark.
+  pathPoint(kind, p) {
+    const old = kind === "pin" ? pinPoint : hoverPoint;
+    if (old) path.removeLayer(old);
+    let mark = null;
+    if (p) {
+      mark = L.circleMarker([p.lat, p.lon], kind === "pin"
+        ? { radius: 7, color: "#d83b01", weight: 3, fillColor: "#ffb900", fillOpacity: 1 }
+        : { radius: 6, color: "#d83b01", weight: 2, fillColor: "#d83b01", fillOpacity: 0.55, interactive: false })
+        .bindTooltip(kind === "pin" ? p.text + " (click to remove)" : p.text, { permanent: true, direction: "bottom", offset: [0, 8] })
+        .addTo(path);
+      if (kind === "pin") mark.on("click", e => {
+        L.DomEvent.stopPropagation(e);
+        path.removeLayer(mark); pinPoint = null;
+        post({ type: "path-point", kind: "pin-removed", text: null });
+      });
+    }
+    if (kind === "pin") pinPoint = mark; else hoverPoint = mark;
+    post({ type: "path-point", kind, text: p ? p.text : null });
+  },
 
   // ---- readout (G5): the app's answer for a clicked point ----
   showProbe(lat, lon, text) {
@@ -141,7 +164,7 @@ window.splat = {
   },
 };
 
-let path = L.layerGroup().addTo(map), stationList = [];
+let path = L.layerGroup().addTo(map), stationList = [], hoverPoint = null, pinPoint = null;
 let stations = L.layerGroup().addTo(map), pin = null, square = null, editing = false;
 map.on("click", e => {
   if (!editing) {   // on a coverage map, ask the app what the map shows here (G5 readout)

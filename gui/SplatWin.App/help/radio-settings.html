@@ -17,7 +17,7 @@ need changing; the rest are SPLAT!'s documented defaults.</p>
 <h2 id="values">The values</h2>
 <table>
 <tr><th>Setting</th><th>What it is</th><th>Default</th></tr>
-<tr><td>Frequency (MHz)</td><td>The transmitter's frequency. SPLAT! works from 20 MHz to 20 GHz.</td><td>none</td></tr>
+<tr><td>Frequency (MHz)</td><td>The transmitter's frequency, from 20 MHz to 20 GHz (see <a href="#frequency">below</a>).</td><td>none</td></tr>
 <tr><td>ERP (watts)</td><td>Effective radiated power: transmitter power, less feed-line loss, plus antenna gain over a dipole. 50 W into a 6 dBd antenna with 2 dB of feed-line loss is about 50 × 10<sup>0.4</sup> ≈ 126 W ERP.</td><td>none</td></tr>
 <tr><td>Polarization</td><td>Horizontal or vertical. FM voice repeaters are vertical.</td><td>Vertical</td></tr>
 <tr><td>Ground</td><td>The ground's electrical properties (dielectric constant and conductivity), from SPLAT!'s table: average ground, poor, good, farmland and forest, marshy land, mountain and sand, city and industrial, fresh water, salt water.</td><td>Average ground (15, 0.005 S/m)</td></tr>
@@ -26,7 +26,32 @@ need changing; the rest are SPLAT!'s documented defaults.</p>
 <tr><td>Time (%)</td><td>Time variability. 90% means the signal is at least the answer 90% of the time.</td><td>90</td></tr>
 <tr><td>Atmospheric bending (N-units)</td><td>How much the atmosphere bends radio waves over the horizon. 301 is the standard atmosphere.</td><td>301</td></tr>
 </table>
-<p>Load from a .lrp file… fills these in from an existing SPLAT! file.</p>
+<h3 id="lrp">Fill in from a SPLAT! file (.lrp)…</h3>
+<p><b>Most people never need this button.</b> The command-line SPLAT! keeps a transmitter's radio
+settings in a small text file named after the station, such as <code>k4hta.lrp</code>. If someone
+has given you one, or you used SPLAT! before, this button copies its values into the boxes above, so
+you don't have to type them. It reads the file and changes nothing else; click
+<span class="ui">Analyze</span> or <span class="ui">Run</span> to save the values with the station.</p>
+<p>A <code>.lrp</code> file has nothing to do with an antenna pattern (<code>.az</code> and
+<code>.el</code> files): see <a href="stations.html#pattern">antenna patterns</a>. You never have to
+make a <code>.lrp</code> file for the app: it writes one itself into each job folder, for
+<code>run-again.cmd</code>.</p>
+
+<h2 id="frequency">Why 20 MHz to 20 GHz?</h2>
+<p>That is the range SPLAT!'s two propagation models accept. Both are built on the Longley-Rice
+model, made for VHF and up, where signals travel along the ground and over hills. Below about 30 MHz,
+HF signals mostly travel by bouncing off the ionosphere (skywave), which these models don't include at
+all, so SPLAT! can't be used for HF.</p>
+<ul>
+  <li><b>20 to 40 MHz</b> (including 10 m and CB): SPLAT! runs, but the model reports
+      <i>error number 1, "Some parameters are nearly out of range"</i>. The graphs and numbers are
+      still made; treat them as a rough guide to ground-wave and line-of-sight coverage only.</li>
+  <li><b>40 MHz to 10 GHz</b> (6 m and up): the model's home ground.</li>
+  <li><b>10 to 20 GHz</b>: the same "nearly out of range" warning as at the low end.</li>
+</ul>
+<p>When the model reports a problem, the path summary shows SPLAT!'s warning in red with a plain
+explanation under it. The <a href="path-analysis.html#summary">path analysis</a> page lists what each
+error number means.</p>
 
 <h2 id="path-options">Path options</h2>
 <p>Under <span class="ui">Ground, climate and model</span> in path analysis:</p>

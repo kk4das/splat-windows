@@ -209,6 +209,14 @@ because SPLAT! itself would quietly misread them.</p>
   <dt>The transmitter and the receiver are at the same place. Choose two different stations.</dt>
   <dd>A path needs two stations at different places.</dd>
   <dt>Enter the frequency in MHz (SPLAT! works from 20 MHz to 20 GHz).</dt>
+  <dt>What this means: the model is near the edge of what it was built for, most often a frequency from 20 to 40 MHz or above 10 GHz, an antenna lower than about 3 ft or higher than about 3,300 ft, or a path longer than about 620 miles. The numbers and graphs are still worked out; treat them as a rough guide.</dt>
+  <dt>What this means: SPLAT! replaced a setting it couldn't use with its default value.</dt>
+  <dt>What this means: the terrain makes this path unusual for the model, for example a steep angle to the horizon or a hill very close to one antenna. The terrain and line-of-sight results are still right; the loss and signal numbers may be well off. Trying the other propagation model can help.</dt>
+  <dt>What this means: a setting is outside what the model accepts, such as a frequency below 20 MHz or above 20 GHz, a path shorter than about 0.6 miles, an antenna lower than about 1.6 ft, or unusual ground or atmosphere values. The terrain and line-of-sight results are still right; don't rely on the loss and signal numbers.</dt>
+  <dd>Shown in red under the propagation model's own warning in the path summary, to say what its
+      error number means. The <a href="path-analysis.html#summary">path analysis</a> page lists the
+      error numbers, and <a href="radio-settings.html#frequency">radio settings</a> explains the
+      frequency range.</dd>
   <dt>Enter the transmitter's ERP in watts (more than 0).</dt>
   <dt>Choose horizontal or vertical polarization.</dt>
   <dt>Choose a radio climate from 1 to 7.</dt>

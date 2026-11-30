@@ -66,6 +66,24 @@ function Analyze { Click (ById 'AnalyseButton') }
 function Wait-Analyzed { Wait-For { (Text 'Status') -like 'Path analyzed*' -or (Text 'PathError') } 60000 | Out-Null }
 function Norm([string]$s) { $s -replace "`r`n", "`n" }
 function Golden([string]$rel) { Norm ([IO.File]::ReadAllText((Join-Path $golden $rel), [Text.Encoding]::GetEncoding(28591))) }
+Add-Type -Namespace P92 -Name Mouse -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+[DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e);
+'@
+# 0.9.2: put the real mouse over a graph (fx: 0 left to 1 right of the element), optionally clicking.
+function Mouse-Graph([string]$id, [double]$fx, [switch]$Click) {
+    $r = (ById $id).Current.BoundingRectangle
+    [void][P92.Mouse]::SetForegroundWindow([IntPtr]$script:win.Current.NativeWindowHandle); Start-Sleep -Milliseconds 300
+    [void][P92.Mouse]::SetCursorPos([int]($r.X + $r.Width * $fx), [int]($r.Y + $r.Height * 0.4)); Start-Sleep -Milliseconds 100
+    [void][P92.Mouse]::SetCursorPos([int]($r.X + $r.Width * $fx) + 2, [int]($r.Y + $r.Height * 0.4)); Start-Sleep -Milliseconds 400
+    if ($Click) { [P92.Mouse]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [P92.Mouse]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 400 }
+}
+# Moves the real mouse off the window, so a graph under the cursor can't change the map's note.
+function Park-Mouse { $r = $script:win.Current.BoundingRectangle; [void][P92.Mouse]::SetCursorPos([int]$r.X + 40, [int]$r.Y + 8); Start-Sleep -Milliseconds 200 }
+function MapNote { (ById 'Web').Current.HelpText }
+# "a.aa mi from X, b.bb mi from Y": the two distances, which must add up to the path's length.
+function Split-Note([string]$n) { if ($n -match ': ([\d.]+) mi from (\S+), ([\d.]+) mi from (\S+)\.$') { [pscustomobject]@{ A = [double]$Matches[1]; From = $Matches[2]; B = [double]$Matches[3]; To = $Matches[4] } } }
 function JobCount { @(Get-ChildItem $jobs -Directory -ErrorAction SilentlyContinue).Count }
 
 # A copy of the project's terrain, so nothing is ever added to data\sdf3. Terrain sources point at a
@@ -81,6 +99,7 @@ try {
     $script:win = Wait-For { $AE::RootElement.FindFirst($TS::Children, (New-Object $PC($AE::ProcessIdProperty, $script:proc.Id))) } 20000
     $null = Wait-For { (Text 'Status') -like 'Ready.*' } 20000
     Check ((Text 'Status') -like 'Ready. 4 station(s)*') 'app started on the test library' (Text 'Status')
+    Park-Mouse
 
     # 1. Open the path panel: transmitter and receiver chosen, no radio settings yet.
     # The editor's Back (fixed under the four buttons) leaves without saving.
@@ -116,6 +135,8 @@ try {
     Check ($rep -eq (Golden 'P01\K4HTA-to-KK4DAS.txt')) 'report tab = Linux golden P01, every character'
     $n = Text 'SumNumbers'
     Check ($n -like '*-64.86 dBm*' -and $n -like '*55.73 dBuV/meter*' -and $n -like '*116.68 dB (ITWOM Version 3.0)*' -and $n -like '*93.36 dB*' -and $n -like '*23.33 dB*' -and $n -like '*Double Horizon Diffraction Dominant*') 'summary shows the golden numbers' $n
+    Check ($n -like '*Ground, K4HTA:   344.49 feet AMSL, antenna 240.00 feet AGL*' -and $n -like '*Ground, KK4DAS:  275.59 feet AMSL, antenna 30.00 feet AGL*') '0.9.2: both stations'' ground elevations in the summary' $n
+    Check ($null -ne (ByName 'Fill in from a SPLAT! file (.lrp)')) '0.9.2: the .lrp button says what it does'
     Check ((Text 'SumTitle') -eq 'K4HTA to KK4DAS: 4.69 miles, azimuth 301.82 degrees') 'distance and azimuth' (Text 'SumTitle')
     Check ((Text 'SumLos') -like '*blocked by terrain at 3 point(s)*') 'line of sight blocked, 3 obstructions' (Text 'SumLos')
     Check ((Text 'SumClearance') -like '*raised to at least 39.00 feet AGL*first Fresnel zone*183.00 feet AGL to clear 60%*') 'clearance sentences' (Text 'SumClearance')
@@ -132,6 +153,22 @@ try {
         $g = ById $want[$t][0]
         Check ($g -and $g.Current.Name -like $want[$t][1] -and $g.Current.BoundingRectangle.Width -gt 300) "graph drawn: $t" $g.Current.Name
     }
+
+    # 4b. 0.9.2: pointing at a graph marks the place on the map; a click pins it.
+    Tab 'Terrain profile'
+    Mouse-Graph 'GraphProfile' 0.3
+    $h = Wait-For { $x = MapNote; if ($x -like "Map marks the graph's hover point:*") { $x } }
+    $s = Split-Note $h
+    Check ($s -and $s.From -eq 'KK4DAS' -and $s.To -eq 'K4HTA' -and $s.A -lt $s.B -and [math]::Abs($s.A + $s.B - 4.69) -le 0.011) 'hovering the terrain profile marks the point on the map, near the receiver end' $h
+    Mouse-Graph 'GraphProfile' 0.3 -Click
+    $p = Wait-For { $x = MapNote; if ($x -like "Map marks the graph's pin point:*") { $x } }
+    Check ($p -and [math]::Abs((Split-Note $p).A - $s.A) -le 0.05) 'clicking pins it' $p
+    Tab 'Path loss'
+    Mouse-Graph 'GraphLoss' 0.3
+    $h = Wait-For { $x = MapNote; if ($x -like "Map marks the graph's hover point:*") { $x } }
+    $l = Split-Note $h
+    Check ($l -and $l.A -gt $l.B) 'the same place on the loss graph is near the transmitter end (it runs the other way)' $h
+    Park-Mouse
 
     # 5. Saved with the transmitter; the job folder can be re-run from the command line.
     $k = (Get-Content $lib -Raw | ConvertFrom-Json).Stations | Where-Object Name -eq 'K4HTA'
@@ -161,6 +198,7 @@ try {
     Wait-Analyzed
     Check ((Norm (ReportText)) -eq (Golden 'P02\K4HTA-to-KK4DAS.txt')) 'Longley-Rice, 50 W: report = Linux golden P02'
     Check ((Text 'SumWarning') -like 'Longley-Rice error number 3. Warning: A combination of parameters is out of range*') 'model warning shown' (Text 'SumWarning')
+    Check ((Text 'SumWarning') -like '*What this means: the terrain makes this path unusual*Trying the other propagation model can help.') '0.9.2: and explained' (Text 'SumWarning')
 
     # 7. P04 settings: Legion_Hall, Fresnel 80%, clutter 30 ft, back to ITWOM and 93 W.
     Choose 'ModelBox' 'ITWOM 3.0 (SPLAT!''s default)'
@@ -184,6 +222,8 @@ try {
 
     if ($Shot) {
         Tab 'Height and Fresnel zone'
+        Mouse-Graph 'GraphHeight' 0.3 -Click   # 0.9.2: with a point pinned on the graph and the map
+        Park-Mouse
         Start-Sleep -Milliseconds 800
         # PrintWindow asks the app's own window to draw itself, so nothing else on the screen is captured,
         # even if another window covers it (PW_RENDERFULLCONTENT = 2, needed for the WebView2 map).

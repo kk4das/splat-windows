@@ -199,7 +199,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Text="Frequency (MHz)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
-                                <TextBox x:Name="CovFreqBox" AutomationProperties.Name="Coverage frequency"/>
+                                <TextBox x:Name="CovFreqBox" AutomationProperties.Name="Coverage frequency" ToolTip="20 MHz to 20 GHz. SPLAT!'s models are for VHF and up: from 20 to 40 MHz they warn that results need caution, and they can't do HF skywave."/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="ERP (watts)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
@@ -321,7 +321,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Text="Frequency (MHz)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
-                                <TextBox x:Name="FreqBox" AutomationProperties.Name="Frequency"/>
+                                <TextBox x:Name="FreqBox" AutomationProperties.Name="Frequency" ToolTip="20 MHz to 20 GHz. SPLAT!'s models are for VHF and up: from 20 to 40 MHz they warn that results need caution, and they can't do HF skywave."/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="ERP (watts)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
@@ -333,8 +333,9 @@
                             <ComboBoxItem Content="Horizontal"/>
                             <ComboBoxItem Content="Vertical"/>
                         </ComboBox>
-                        <Button x:Name="LrpButton" Content="Load from a .lrp file…" Padding="10,4" Margin="0,8,0,0" HorizontalAlignment="Left"
-                                Click="Lrp_Click" ToolTip="Fill in these settings from an existing SPLAT! .lrp file"/>
+                        <Button x:Name="LrpButton" Content="Fill in from a SPLAT! file (.lrp)…" Padding="10,4" Margin="0,8,0,0" HorizontalAlignment="Left"
+                                Click="Lrp_Click" AutomationProperties.Name="Fill in from a SPLAT! file (.lrp)"
+                                ToolTip="Only if you already have one: copies the radio settings from a SPLAT! .lrp file made for the command-line SPLAT!. Most people never need this."/>
 
                         <Expander x:Name="MoreBox" Header="Ground, climate and model" Margin="0,12,0,0" AutomationProperties.Name="Ground, climate and model">
                             <StackPanel Margin="0,6,0,0">

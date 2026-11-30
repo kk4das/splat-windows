@@ -49,10 +49,39 @@ it is read too. The pattern is kept with the station and used whenever that stat
 paths and in coverage maps (not line-of-sight maps, which don't use it).</p>
 <ul>
   <li>A <code>.az</code> file: the first line is the pattern's rotation in degrees clockwise from true
-      north; then one line per direction, "azimuth amplitude", azimuth 0 to 360, amplitude 0 to 1
-      (relative field strength).</li>
+      north; then one line for each direction you know, "azimuth amplitude", azimuth 0 to 360,
+      amplitude 0 to 1 (relative field strength).</li>
   <li>A <code>.el</code> file: the first line is the mechanical tilt and the tilt's azimuth; then
       "elevation amplitude" lines, elevation -10 to 90 degrees.</li>
+</ul>
+<h3 id="pattern">Making a simple .az file by hand</h3>
+<p><b>You don't need 360 lines.</b> SPLAT! fills in every degree between the directions you give, in
+a straight line from one value to the next, so a dozen lines from the antenna's published pattern
+are plenty. Give 0 (or 360) so the pattern closes. Make it in Notepad and save it as, for example,
+<code>beam.az</code>. This one is a small beam pointed north, about 15 dB weaker off the back:</p>
+<pre>0         ; rotation: 0 points the beam north, 90 east, and so on
+0    1.0  ; azimuth (degrees from the beam's front), amplitude
+30   0.9
+60   0.6
+90   0.35
+120  0.2
+150  0.15
+180  0.18
+210  0.15
+240  0.2
+270  0.35
+300  0.6
+330  0.9</pre>
+<ul>
+  <li><b>Amplitude is relative field strength, not power:</b> 1.0 is the main direction, 0.5 is
+      6 dB down, 0.18 is about 15 dB down, 0.1 is 20 dB down. From a pattern in dB:
+      amplitude = 10<sup>dB/20</sup> (for −10 dB, 10<sup>−0.5</sup> ≈ 0.32).</li>
+  <li><b>The first line turns the whole pattern,</b> so you can write the pattern with its front at
+      0 and then aim it with one number.</li>
+  <li><b>ERP is still set in the radio settings,</b> for the main direction. The pattern only says how
+      much less goes in the other directions.</li>
+  <li>An omnidirectional antenna (most repeaters) needs no pattern file at all.</li>
+  <li>Text after a <code>;</code> is a comment, as in the example.</li>
 </ul>
 <p>The app checks the files against SPLAT!'s format before using them and says which line is wrong.
 <span class="ui">Remove</span> goes back to no pattern.</p>

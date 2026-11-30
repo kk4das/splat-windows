@@ -48,11 +48,35 @@ public sealed class GraphView : FrameworkElement
             new FrameworkPropertyMetadata(Brushes.Black, FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.Inherits));
     public Brush Foreground { get => (Brush)GetValue(ForegroundProperty); set => SetValue(ForegroundProperty, value); }
 
+    // Where the last render put the plot and its x range, so the mouse can be turned into a distance.
+    Rect _plot;
+    double _x0, _x1;
+    double? _pinned;
+
+    /// <summary>0.9.2: the mouse is over the plot at this distance (graph units), or has left it (null).</summary>
+    public event Action<GraphView, double?>? Hovered;
+    /// <summary>0.9.2: the plot was clicked at this distance (graph units).</summary>
+    public event Action<GraphView, double>? Clicked;
+
+    /// <summary>0.9.2: a distance marked with a line, the point pinned on the map; null for none.</summary>
+    public double? PinnedX { get => _pinned; set { _pinned = value; InvalidateVisual(); } }
+
+    double? XAt(Point p) =>
+        _data != null && _plot.Width > 0 && _plot.Contains(p) ? _x0 + (p.X - _plot.Left) / _plot.Width * (_x1 - _x0) : null;
+
     public GraphView()
     {
         ClipToBounds = true;
-        MouseMove += (_, e) => { _mouse = e.GetPosition(this); InvalidateVisual(); };
-        MouseLeave += (_, _) => { _mouse = null; InvalidateVisual(); };
+        MouseMove += (_, e) =>
+        {
+            _mouse = e.GetPosition(this);
+            double? x = XAt(_mouse.Value);
+            Cursor = x != null ? Cursors.Hand : null;
+            Hovered?.Invoke(this, x);
+            InvalidateVisual();
+        };
+        MouseLeave += (_, _) => { _mouse = null; Hovered?.Invoke(this, null); InvalidateVisual(); };
+        MouseLeftButtonUp += (_, e) => { if (XAt(e.GetPosition(this)) is double x) Clicked?.Invoke(this, x); };
     }
 
     protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new GraphViewPeer(this);
@@ -118,6 +142,7 @@ public sealed class GraphView : FrameworkElement
         var (ya, yb) = d.YRange ?? Auto(d.Series.Where(s => !s.RightAxis).SelectMany(s => s.Points.Select(p => p.Y)));
         var (za, zb) = d.Y2Range ?? Auto(d.Series.Where(s => s.RightAxis).SelectMany(s => s.Points.Select(p => p.Y)));
         if (x1 <= x0) x1 = x0 + 1; if (yb <= ya) yb = ya + 1; if (zb <= za) zb = za + 1;
+        _plot = plot; _x0 = x0; _x1 = x1;
         double X(double v) => plot.Left + (v - x0) / (x1 - x0) * plot.Width;
         double Y(double v, bool r) => r ? plot.Bottom - (v - za) / (zb - za) * plot.Height : plot.Bottom - (v - ya) / (yb - ya) * plot.Height;
 
@@ -199,6 +224,13 @@ public sealed class GraphView : FrameworkElement
             double lx = plot.Left + (k % 2) * plot.Width / 2, ly = plot.Bottom + 40 + endRow + (k / 2) * 18;
             dc.DrawLine(new Pen(new SolidColorBrush(Palette[i % Palette.Length]), 2.5), new Point(lx, ly + 8), new Point(lx + 26, ly + 8));
             dc.DrawText(Text(s.Title + (s.RightAxis ? " (right axis)" : ""), 11), new Point(lx + 32, ly));
+        }
+
+        // The point pinned on the map.
+        if (_pinned is double pin && pin >= x0 && pin <= x1)
+        {
+            var pinPen = new Pen(new SolidColorBrush(Color.FromRgb(0xD8, 0x3B, 0x01)), 2) { DashStyle = new DashStyle(new double[] { 3, 2 }, 0) };
+            dc.DrawLine(pinPen, new Point(X(pin), plot.Top), new Point(X(pin), plot.Bottom));
         }
 
         // Readout at the mouse.

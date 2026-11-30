@@ -430,24 +430,25 @@ the change log; when one is dropped, remove it and say why in the change log. Ea
 raised it, when, and what it waits on. Nothing here is built until the owner asks.
 
 **Waiting on club feedback**
-- **Push to GitHub** (owner, after 0.9.1: hold "until we get initial replies from club members").
-  Local commits not yet pushed: FIX F1 and the path-graph end labels (`1566679`). The 0.9.2-preview1
-  review zip (`release\review\`) went to KA4CDN for review on 2026-11-25.
+- **Push to GitHub and publish 0.9.2** (owner, after 0.9.1: hold "until we get initial replies from
+  club members"). No member replies by 2026-11-30. Local commits not yet pushed: FIX F1, the
+  path-graph end labels, the Backlog section and 0.9.2. The 0.9.2-preview1 review zip
+  (`release\review\`) went to KA4CDN on 2026-11-25. Plan: send the club 0.9.2 ("fixes what Mike
+  found"), then push and publish.
 
 **Requests from club members (KA4CDN, 2026-11-25 email on 0.9.1)**
-- Click a point on the terrain profile to show that spot on the map's path line.
-- Antenna-pattern help: explain that SPLAT! interpolates between the directions in an `.az` file, so
-  a few lines are enough, not 360. Possibly a simple pattern maker (beamwidth, front-to-back).
-- SPLAT!'s 20 MHz lower frequency limit: say so in the radio settings and their help. Also explain
-  the ITWOM warning at 20.1 MHz, where a graph is still drawn.
-- The "Load from a .lrp file…" button: clearer wording, or move it. Explain it in the "What does this
-  mean" help.
-- Show both stations' ground elevations in the path summary.
+- A simple antenna-pattern maker (beamwidth and front-to-back in, `.az` file out). Held at the
+  2026-11-30 review: 0.9.2's help shows a hand-made 12-line `.az` file instead. Build it only if
+  someone asks again.
 
 **Requests from the repeater trustee (KD4MM, 2026-11-25)**
 - Turn dBµV/m into something members can check their station against: dBm at the radio for a given
   antenna and feed-line loss, with what to expect, which also answers talk-in. The recommendations
-  were shared as a private artifact; nothing is built yet.
+  were shared as a private artifact; nothing is built yet. **Planned as 1.0's main feature**
+  (2026-11-30 review): station profiles, a two-way check in path analysis, and the coverage-map
+  readout in the member's terms; a "both ways" map later. It waits on the trustee's answers about the
+  repeater (receiver sensitivity, preamp, feed line, duplexer, antenna, site noise), requested by
+  email on 2026-11-30.
 
 **Engine (upstream SPLAT!)**
 - Other places that use the same arc-for-chord shortcut as FIX F1: ElevationAngle2,
@@ -467,6 +468,22 @@ Add the project folder to the Nightly Backup job (owner action, or Code with app
 `data\` can be re-downloaded and needn't be backed up if space matters.
 
 ## Change log
+- **2026-11-30 — 0.9.2: KA4CDN's requests** (owner: "go ahead with build 0.9.2 as proposed", after
+  the backlog review). Besides FIX F1 and the graph end labels (`1566679`):
+  - The path summary gives each station's ground elevation and antenna height, as SPLAT! read them.
+  - Pointing at any path graph marks the place on the map's path line, with its distance from each
+    station; a click pins it, shown as a dashed line on every graph. `GraphPosition` turns a graph
+    distance into the great-circle point; the loss graph runs the other way.
+  - The model's error number is explained in plain words under SPLAT!'s warning (`ModelWarnings`,
+    from the range checks in `itwom3.0.cpp`). Help explains why 20 MHz to 20 GHz and what 20 to
+    40 MHz means (error 1); the frequency boxes have a tooltip.
+  - "Load from a .lrp file…" is now "Fill in from a SPLAT! file (.lrp)…", explained in the help.
+  - Antenna-pattern help: SPLAT! interpolates between the directions given (checked in `LoadPAT`),
+    with a 12-line example and the dB-to-amplitude rule.
+  - The pattern maker was held (see Backlog).
+  - Checks: unit tests 334/334; path window test 47/47, with new checks for each item, including
+    real-mouse hover and pin (`-Shot` now pins a point first); coverage window test 52/52; 3D window
+    test 30/30. The engine is unchanged since FIX F1.
 - **2026-11-25 — Backlog section added** (owner: "update the runbook so that it keeps track of
   backlog issues"). It holds raised-but-not-scheduled work, seeded with the push hold, KA4CDN's and
   KD4MM's requests, the remaining arc-for-chord spots, and the post-1.0 fork review.
