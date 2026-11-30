@@ -19,7 +19,7 @@ README.txt in the zip covers the rest, including the "Windows protected your PC"
 isn't code-signed) and how to remove the app. **You don't need to build anything from this
 repository** unless you want to change the code.
 
-> **0.9.0 is a preview** for club testing. Please tell KK4DAS what works, what doesn't, and what's
+> **0.9.x is a preview** for club testing. Please tell KK4DAS what works, what doesn't, and what's
 > confusing, or [open an issue](https://github.com/kk4das/splat-windows/issues).
 
 ## What it does
@@ -34,7 +34,7 @@ repository** unless you want to change the code.
   street or terrain map in the app, with an opacity slider. One click opens it in Google Earth Pro,
   or makes a file for Google Earth on the web.
 - **Path analysis** between two stations: SPLAT!'s full report, with the terrain profile, height and
-  Fresnel zone, path loss and elevation angle graphs.
+  Fresnel zone, path loss and elevation angle graphs. Point at a graph to see that spot on the map.
 - **3D path view:** the terrain along a path in 3D, seen from either antenna or from the side, with
   the line of sight, the Fresnel zone and the points where SPLAT! finds terrain in the way. From the
   receiver's antenna you see the hill that hides the transmitter. Its numbers are SPLAT!'s own,
