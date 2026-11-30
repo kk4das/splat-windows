@@ -80,7 +80,7 @@ that holds your site files, and it writes its reports, graphs and maps there.
 Put the engine folder on the PATH for the current PowerShell window (nothing is changed
 permanently):
 ```powershell
-$env:PATH = "C:\path\to\SPLATforWindows-0.9.0\engine;$env:PATH"
+$env:PATH = "C:\path\to\SPLATforWindows-0.9.2\engine;$env:PATH"
 ```
 
 **Terrain.** SPLAT! needs an elevation (SDF) file for every square degree it covers. The app
