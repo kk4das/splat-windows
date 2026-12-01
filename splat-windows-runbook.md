@@ -430,9 +430,19 @@ the change log; when one is dropped, remove it and say why in the change log. Ea
 raised it, when, and what it waits on. Nothing here is built until the owner asks.
 
 **Waiting on club feedback**
-- **Club feedback on 0.9.2** (published 2026-11-30; the e-mail to the whole club was drafted the
-  same day for the owner to send). Members' replies decide what goes into 1.0 besides the trustee's
-  feature below.
+- **Club feedback on 0.9.2** (published 2026-11-30; the owner sent the e-mail to the whole club the
+  same day, with step-by-step K4HTA coverage and own-station instructions). Members' replies decide
+  what goes into 1.0 besides the trustee's feature below.
+
+**Test setup**
+- Windows Sandbox can't show the map on the owner's PC (found 2026-11-30): its registry names the
+  WebView2 of its base image (155) while its program files come from the host (158 since 2026-11-24),
+  and even with the registry corrected, the folder named directly, or Microsoft's installer run inside
+  it (exit 0x80040902, "already installed"), WebView2 won't start there. The clean-PC test is
+  unaffected (it checks SPLAT! itself, not the map), but the map can't be looked at in the Sandbox.
+  To try the app as a new member on the owner's PC instead: `work\member-fresh\Start as a new
+  member.cmd` (the release zip, its own empty stations and settings, no QRZ sign-in). Revisit if a
+  Windows update brings the Sandbox's WebView2 back into step.
 
 **Requests from club members (KA4CDN, 2026-11-25 email on 0.9.1)**
 - A simple antenna-pattern maker (beamwidth and front-to-back in, `.az` file out). Held at the
@@ -466,6 +476,9 @@ Add the project folder to the Nightly Backup job (owner action, or Code with app
 `data\` can be re-downloaded and needn't be backed up if space matters.
 
 ## Change log
+- **2026-11-30 — Club e-mail for 0.9.2 sent** by the owner, after checking its steps on the owner's PC
+  as a new member ("email instructions are clear and easy to follow"). The map couldn't be checked in
+  Windows Sandbox (see Backlog, Test setup).
 - **2026-11-30 — 0.9.2 published** (owner: "push 0.9.2 to github and prepare a draft email to the
   club"). Pushed main (5 held commits plus a README update: "0.9.x is a preview", graphs point to
   the map; a CRLF slip in that README commit fixed in the next). Tagged v0.9.2 at `72f4b60`, the
