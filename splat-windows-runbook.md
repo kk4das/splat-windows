@@ -441,8 +441,13 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
   it (exit 0x80040902, "already installed"), WebView2 won't start there. The clean-PC test is
   unaffected (it checks SPLAT! itself, not the map), but the map can't be looked at in the Sandbox.
   To try the app as a new member on the owner's PC instead: `work\member-fresh\Start as a new
-  member.cmd` (the release zip, its own empty stations and settings, no QRZ sign-in). Revisit if a
-  Windows update brings the Sandbox's WebView2 back into step.
+  member.cmd` (the release zip, its own empty stations and settings, no QRZ sign-in). **Fixed by the
+  2026-12-01 overnight Windows update:** the Sandbox's own registry now names 158 and the map starts
+  there (12 WebView2 processes, the app's map data folder made). For a member's-eye look in the
+  Sandbox: `work\member-sandbox\member-test.wsb` (0.9.2 unzipped to Documents, a desktop shortcut,
+  the club e-mail, and a map check written to `work\member-sandbox\results\diagnose.txt`). If the
+  map breaks there again after a WebView2 update, its kit's `fix-webview2.ps1` is the first thing
+  to try.
 
 **Requests from club members (KA4CDN, 2026-11-25 email on 0.9.1)**
 - A simple antenna-pattern maker (beamwidth and front-to-back in, `.az` file out). Held at the
