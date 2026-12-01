@@ -443,7 +443,8 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
   To try the app as a new member on the owner's PC instead: `work\member-fresh\Start as a new
   member.cmd` (the release zip, its own empty stations and settings, no QRZ sign-in). **Fixed by the
   2026-12-01 overnight Windows update:** the Sandbox's own registry now names 158 and the map starts
-  there (12 WebView2 processes, the app's map data folder made). For a member's-eye look in the
+  there (12 WebView2 processes, the app's map data folder made). The owner then followed the club
+  e-mail's steps in the Sandbox: "everything is working now in Sandbox - including 3D path view". For a member's-eye look in the
   Sandbox: `work\member-sandbox\member-test.wsb` (0.9.2 unzipped to Documents, a desktop shortcut,
   the club e-mail, and a map check written to `work\member-sandbox\results\diagnose.txt`). If the
   map breaks there again after a WebView2 update, its kit's `fix-webview2.ps1` is the first thing
