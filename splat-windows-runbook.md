@@ -483,8 +483,9 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
     10.4 dB more: the "hears it, can't get in" band. A 50 W mobile with a 0 dBi antenna is balanced
     (172.4 dB in, 172.8 out). Talk-in at the repeater's receiver: member's power + antenna gain -
     path loss + 8.15 dBi - 3.7 dB (feed line and duplexer).
-  - **Planned 2026-12-05** (owner: "Plan 1.0") as **stage G9** in `reference/gui-plan.md`; waits on
-    the owner's decisions G13-G18 and "start G9".
+  - **Planned 2026-12-05** (owner: "Plan 1.0") as **stage G9** in `reference/gui-plan.md`. Decisions
+    G13-G17 taken as recommended the same day (four verdict levels; the radio presets; a K4HTA
+    station file; 0 dB site noise allowance; the both-ways map in 1.0). Waits on "start G9".
 
 **Engine (upstream SPLAT!)**
 - Other places that use the same arc-for-chord shortcut as FIX F1: ElevationAngle2,
