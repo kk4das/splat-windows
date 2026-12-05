@@ -476,12 +476,15 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
   - Not answered: site noise or desense, top- or side-mounted (the form's tick boxes didn't survive
     conversion), and the exact preamp question.
   - T-MARC's coordinates (38°55'24.96"N 77°12'21.82"W = 38.923600, -77.206061) are 72 m from the
-    app's K4HTA position (38.924216, -77.205793). The owner to say which is the antenna.
+    app's K4HTA position (38.924216, -77.205793). **Keep the app's** (owner, 2026-12-05: it is the
+    building rooftop; T-MARC's is the street address).
   - What the numbers mean (same path loss both ways, receivers alike at -121 dBm): a 5 W handheld
     with a -5 dBi antenna reaches the repeater to 157.4 dB of path loss, but hears it to 167.8 dB,
     10.4 dB more: the "hears it, can't get in" band. A 50 W mobile with a 0 dBi antenna is balanced
     (172.4 dB in, 172.8 out). Talk-in at the repeater's receiver: member's power + antenna gain -
     path loss + 8.15 dBi - 3.7 dB (feed line and duplexer).
+  - **Planned 2026-12-05** (owner: "Plan 1.0") as **stage G9** in `reference/gui-plan.md`; waits on
+    the owner's decisions G13-G18 and "start G9".
 
 **Engine (upstream SPLAT!)**
 - Other places that use the same arc-for-chord shortcut as FIX F1: ElevationAngle2,

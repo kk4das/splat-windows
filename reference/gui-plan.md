@@ -159,6 +159,7 @@ antenna.**
 | **G6 Help + getting started** | A Help menu with indexed, searchable help (offline); step-by-step getting started; a first-run wizard if decision G9 says so. See below. | A new user gets from a fresh start to a first coverage map using only the help (and wizard); the owner's review. |
 | **G7 Packaging** | Merges with Stage 5: a zip or installer, a clean-machine test, D10. Was G6 until 2026-11-23. | A clean-PC report. |
 | **G8 3D path view** | Added 2026-11-24 at the owner's request: a 3D view of a path's terrain, line of sight and Fresnel zone, seen from either antenna, and better Google Earth path files. See below. | Same blocking points and heights as SPLAT!'s report and height graph; the owner's review. |
+| **G9 Will my radio work? (1.0)** | Added 2026-12-05 at the trustee's request, the owner's "Plan 1.0": member radios, the repeater's receive side, talk-in and talk-out verdicts in path analysis and on maps, a both-ways map. See below. | Worked examples by hand, reciprocity checked, the owner's (and the trustee's) review, then 1.0. |
 
 ## Stage G6: help and getting started (added 2026-11-23 at the owner's request)
 The owner: add a stage after G5 for "a help menu with an indexed searchable help documents",
@@ -266,6 +267,73 @@ fetched.
 **Not in this stage:** a 3D coverage map; trees and buildings (SPLAT!'s `-gc` clutter height could be
 shown later as a raised layer).
 
+## Stage G9: "Will my radio work?" (1.0's main feature; planned 2026-12-05)
+The repeater trustee (KD4MM, 2026-11-25) asked for the signal numbers to mean something to members:
+not dBµV/m, but whether *their* radio will hear the repeater and get into it. His repeater numbers
+arrived 2026-12-05 (runbook, Backlog). The owner: "Plan 1.0."
+
+**What the member gets**
+- **My radios.** Describe a station's radio once: handheld, mobile or base, from a preset (decision
+  G14), then adjust: transmit power (W), antenna gain (dBi), feed-line loss (dB), receiver
+  sensitivity (default 0.2 µV, -121 dBm), and **indoors** (adds a building loss both ways). Saved
+  with the station, like the transmitter's radio settings are now. A member can keep several
+  ("handheld indoors", "car").
+- **The repeater's receive side.** A repeater station gets three more numbers beside its ERP:
+  receiver sensitivity, antenna gain, and feed-line plus duplexer loss, plus a **site noise
+  allowance** (decision G16). K4HTA: -121 dBm, 8.15 dBi, 3.7 dB. How members get them: decision G15.
+- **Path analysis answers both ways.** When one end is a repeater and the other has a radio, the
+  summary adds, in plain words:
+  - **Talk-out:** "K4HTA at your handheld: -70 dBm, 51 dB above what your radio needs. Solid."
+  - **Talk-in:** "Your handheld at K4HTA: -80 dBm, 41 dB above what the repeater needs. Solid."
+  - **One line for both:** "Solid both ways", "Should work both ways", "Hears the repeater, but
+    can't get in", "Not expected to work". Verdict margins: decision G13.
+  - The arithmetic is shown under a "How this is worked out" expander, step by step, so a member
+    (or the trustee) can check it by hand.
+- **The coverage map in the member's terms.** Clicking a point on a received-power map adds "with
+  your handheld: about -85 dBm, should work"; on a field-strength map, the same via dBm.
+- **A "both ways" map** (decision G17): one run for a repeater and one of the member's radios,
+  colored by verdict: solid both ways / should work / hears it but can't get in / no. SPLAT! makes
+  it itself: a received-power (`-dbm`) map with a color file (`<site>.dcf`) whose thresholds are
+  the member's verdict levels converted to SPLAT!'s scale, so every pixel is SPLAT!'s own
+  calculation. (SPLAT! takes whole-dB thresholds; the app rounds toward "worse" and says so.)
+
+**How it is worked out (and stays faithful to SPLAT!)**
+- SPLAT!'s "signal power level" (path report) and its `-dbm` map are both **EIRP minus SPLAT!'s path
+  loss**: the power an ideal (0 dBi) antenna would receive (`splat.cpp`: report `eirp/10^(loss/10)`,
+  map `erp/10^((loss-2.14)/10)`). The app uses SPLAT!'s path loss as reported, never its own.
+  - Talk-out at the member's radio = SPLAT!'s signal power + member antenna gain - member feed loss
+    - indoor loss.
+  - Talk-in at the repeater's receiver = member power (dBm) + member antenna gain - member feed loss
+    - indoor loss - SPLAT!'s path loss + repeater antenna gain - repeater feed and duplexer loss.
+  - Margin = level - (receiver sensitivity + any site noise allowance).
+- **Path loss is taken as the same both ways** (the Longley-Rice models are reciprocal). Checked, not
+  assumed: run all the path test cases both ways round; if any differs by more than 0.5 dB, the
+  talk-in figure uses a second SPLAT! run with the ends swapped instead.
+- The existing hint "in dBm (into a dipole)" for received-power maps is corrected: it is into an
+  ideal 0 dBi antenna.
+
+**Checks (shown to fire, as always)**
+- Arithmetic: unit tests against worked examples done by hand, including the trustee's numbers and
+  the "10.4 dB" handheld imbalance in the runbook; each verdict boundary, both sides of it.
+- Reciprocity: the both-ways path runs above, with the largest difference reported.
+- Both-ways map: the `.dcf` thresholds equal the app's verdict levels; at sample points, the map's
+  verdict equals a path analysis to that point (allowing for SPLAT!'s map vs. path sampling).
+- Window tests for the radio editor, the summary lines and the map; the equivalence gates run again
+  (SPLAT! and its runs are unchanged apart from the color file); Sandbox clean-PC test.
+- Help: a "Will my radio work?" page (what the verdicts mean, the arithmetic, the limits: bare-earth
+  terrain, no trees or buildings, predictions not promises), troubleshooting entries, getting
+  started, README.
+- **Reality check with members** (no signal logging at K4HTA): a short club survey ("at home, can
+  you hear K4HTA and get in, with a handheld indoors, outdoors, a mobile?") compared with the
+  app's verdicts at their stations. That sets the K4HTA site noise allowance, if any.
+
+**Then 1.0** (decision G18): after G9, the owner's review and the club's 0.9.2 feedback, drop
+"(preview)", publish 1.0 as a full release, and e-mail the club.
+
+**Not in this stage:** antenna patterns for the member's radio (omni only); antenna height from the
+radio rather than the station; clutter, trees and buildings; digital modes beyond showing the
+DR-2X's digital sensitivity as a preset value.
+
 ## Decisions for the owner
 | # | Decision | Recommendation |
 |---|---|---|
@@ -281,3 +349,9 @@ shown later as a raised layer).
 | **G10** | **Where the 3D view shows** | **DECIDED 2026-11-24 ("Yes, start G8"): its own window.** Recommended was, opened by a 3D view... button after a path is analyzed: big, resizable, can sit beside the main window. The alternative is a sixth tab beside the graphs, which is small. |
 | **G11** | **What covers the ground** | **REVISED 2026-11-24 after the owner's use: the view opens in the overview, at 10x heights, with the ground colored by height** ("that gives a clean terrain view that clearly shows the signal path blocked by the terrain"); maps are a choice (key G). First decided: topographic map by default. Recommended was, with street map and "colored by height" (offline) as choices. |
 | **G12** | **Strip width** | **DECIDED 2026-11-24: about 1 mile either side.** Recommended was, adjustable from 1/4 to 5 miles. |
+| **G13** | **Verdict margins** (stage G9): how far above the receiver's 12 dB SINAD sensitivity a signal must be | **Recommended:** 20 dB or more "solid"; 10 to 20 dB "should work" (may be noisy in spots); 0 to 10 dB "marginal"; below 0 "not expected to work". The extra margin covers what the model can't know at one spot: fading, the body, a car's roof, nearby buildings. Alternative: a single "works / doesn't" line at 10 dB. |
+| **G14** | **Radio presets** (stage G9): starting values a member then adjusts | **Recommended:** Handheld: 5 W, stock antenna -5 dBi, no feed line, 6 ft. Mobile: 50 W, roof whip 0 dBi, 1 dB coax, 6 ft. Base: 50 W, 3 dBi vertical, coax loss from type and length, the station's own height. All: receiver 0.2 µV (-121 dBm); "indoors" adds 10 dB each way. |
+| **G15** | **How members get the repeater's receive numbers** (stage G9) | **Recommended:** a **station file**: the owner exports K4HTA (position, height, radio and receive settings) from the app as one file for the club e-mail or website, and a member imports it with one click; typing the numbers stays possible. Alternative: members type the three numbers from the e-mail. |
+| **G16** | **K4HTA site noise allowance** (stage G9): local noise or desense at the MITRE site is unknown, and nothing is logged | **Recommended:** 0 dB at first, shown as a setting on the repeater, then set from the members' reality-check survey. Alternative: a cautious 6 dB from the start. |
+| **G17** | **The "both ways" map in 1.0, or later?** (stage G9) | **Recommended: in 1.0.** SPLAT! draws it from its own color file, so it costs little and is checked the same way. |
+| **G18** | **When 1.0 ships** | **Recommended:** after G9, the owner's (and the trustee's) review and the 0.9.2 feedback: a full release (no longer "(preview)"), with a club e-mail and the K4HTA station file. |
