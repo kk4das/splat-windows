@@ -460,9 +460,28 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
   antenna and feed-line loss, with what to expect, which also answers talk-in. The recommendations
   were shared as a private artifact; nothing is built yet. **Planned as 1.0's main feature**
   (2026-11-30 review): station profiles, a two-way check in path analysis, and the coverage-map
-  readout in the member's terms; a "both ways" map later. It waits on the trustee's answers about the
-  repeater (receiver sensitivity, preamp, feed line, duplexer, antenna, site noise), requested by
-  email on 2026-11-30.
+  readout in the member's terms; a "both ways" map later. Asked the trustee on 2026-11-30 for the
+  repeater's numbers. **Answers received 2026-12-05** (from the trustee via the owner: the Yaesu
+  DR-2X manual's specifications and the 2022 T-MARC coordination; the owner's copies, not in the
+  repository, as the coordination form carries personal contact details):
+  - Repeater: Yaesu DR-2X. Receiver 0.2 µV for 12 dB SINAD on FM (-121.0 dBm); 0.3 µV for 1 % BER
+    digital (-117.4 dBm). No preamp is listed.
+  - Transmitter 55 W (47.4 dBm) at the radio; duplexer insertion loss 3.0 dB; antenna system cable
+    loss 0.7 dB; antenna gain 6.0 dBd (8.15 dBi), omnidirectional. ERP 49.7 dBm = 93.3 W, which
+    matches the 93 W the app's K4HTA data uses.
+  - Site: MITRE Building 4, Tysons. Ground 345 ft (SPLAT!'s terrain: 344.49 ft), antenna 240 ft AGL,
+    HAAT 263 ft. 146.685 MHz output, 146.085 input, 110.9 Hz tone in.
+  - **No signal-strength logging** at the repeater (owner, 2026-12-05), so predictions can't be checked
+    against logs. A members' "can you hear it / get in" survey would have to do that instead.
+  - Not answered: site noise or desense, top- or side-mounted (the form's tick boxes didn't survive
+    conversion), and the exact preamp question.
+  - T-MARC's coordinates (38°55'24.96"N 77°12'21.82"W = 38.923600, -77.206061) are 72 m from the
+    app's K4HTA position (38.924216, -77.205793). The owner to say which is the antenna.
+  - What the numbers mean (same path loss both ways, receivers alike at -121 dBm): a 5 W handheld
+    with a -5 dBi antenna reaches the repeater to 157.4 dB of path loss, but hears it to 167.8 dB,
+    10.4 dB more: the "hears it, can't get in" band. A 50 W mobile with a 0 dBi antenna is balanced
+    (172.4 dB in, 172.8 out). Talk-in at the repeater's receiver: member's power + antenna gain -
+    path loss + 8.15 dBi - 3.7 dB (feed line and duplexer).
 
 **Engine (upstream SPLAT!)**
 - Other places that use the same arc-for-chord shortcut as FIX F1: ElevationAngle2,
