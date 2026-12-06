@@ -4,11 +4,11 @@
   "Stations": [
     {
       "Name": "K4HTA",
-      "Lat": 38.924216,
-      "Lon": -77.205793,
+      "Lat": 38.923485,
+      "Lon": -77.205961,
       "AntennaHeight": 240,
       "HeightUnit": "Feet",
-      "Source": "K4HTA club repeater, 146.685 MHz: rooftop position; receiver from the trustee (2026-12-05)",
+      "Source": "K4HTA club repeater, 146.685 MHz: pin on the building outline (owner, 2026-12-06); receiver from the trustee (2026-12-05)",
       "Updated": "2026-12-05T00:00:00",
       "Radio": {
         "Dielectric": 15,

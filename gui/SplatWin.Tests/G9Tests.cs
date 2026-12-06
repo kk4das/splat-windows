@@ -446,8 +446,8 @@ public class StationFileTests
     {
         var k = Assert.Single(StationLibrary.ReadStationFile(Path.Combine(Repo.Root, "packaging", "stations", "K4HTA.json")));
         Assert.Null(k.FileProblem(Array.Empty<Station>()));
-        var q = Repo.Site("k4hta.qth");   // the same position and height as the test cases
-        Assert.Equal((q.Lat, q.Lon, q.AntennaHeight), (k.Lat, k.Lon, k.AntennaHeight));
+        // The owner's pin on the building outline (2026-12-06), not the test cases' position (about 80 m away).
+        Assert.Equal((38.923485, -77.205961, 240.0), (k.Lat, k.Lon, k.AntennaHeight));
         Assert.Equal(JsonSerializer.Serialize(LrpFile.Parse(Repo.Input("k4hta.lrp"))), JsonSerializer.Serialize(k.Radio));
         Assert.Equal(new RepeaterReceive { SensitivityUv = 0.2, AntennaGainDbi = 8.15, FeedLossDb = 3.7 }, k.Receive);
         Assert.Null(k.Pattern);

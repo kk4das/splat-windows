@@ -477,7 +477,9 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
     conversion), and the exact preamp question.
   - T-MARC's coordinates (38°55'24.96"N 77°12'21.82"W = 38.923600, -77.206061) are 72 m from the
     app's K4HTA position (38.924216, -77.205793). **Keep the app's** (owner, 2026-12-05: it is the
-    building rooftop; T-MARC's is the street address).
+    building rooftop; T-MARC's is the street address). Corrected 2026-12-06: the owner's own pin, on the
+    building outline in the app, is 38.923485, -77.205961 (about 15 m from T-MARC's); 38.924216,
+    -77.205793 is the test cases' position. The club file `packaging/stations/K4HTA.json` uses the pin.
   - What the numbers mean (same path loss both ways, receivers alike at -121 dBm): a 5 W handheld
     with a -5 dBi antenna reaches the repeater to 157.4 dB of path loss, but hears it to 167.8 dB,
     10.4 dB more: the "hears it, can't get in" band. A 50 W mobile with a 0 dBi antenna is balanced
