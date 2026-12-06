@@ -6,8 +6,11 @@ using System.Text.Json.Serialization;
 
 namespace SplatWin.Core;
 
-/// <summary>What the coverage map shows. All but line of sight use the Longley-Rice/ITWOM model (-L).</summary>
-public enum CoverageKind { FieldStrength, PowerDbm, PathLoss, LineOfSight }
+/// <summary>
+/// What the coverage map shows. All but line of sight use the Longley-Rice/ITWOM model (-L).
+/// BothWays (stage G9) is SPLAT!'s received-power map painted by verdict for one member radio.
+/// </summary>
+public enum CoverageKind { FieldStrength, PowerDbm, PathLoss, LineOfSight, BothWays }
 
 /// <summary>
 /// Options for a coverage map. Radius and receiver height are in miles and feet, or kilometers
@@ -18,7 +21,8 @@ public enum CoverageKind { FieldStrength, PowerDbm, PathLoss, LineOfSight }
 /// </summary>
 public sealed record CoverageOptions(CoverageKind Kind = CoverageKind.FieldStrength, double Radius = 30, double RxHeight = 6,
                                      bool Metric = false, bool Hd = false, bool Smooth = false, PathModel Model = PathModel.Itwom,
-                                     string OutputName = "coverage", string? CitiesFile = null, bool NoShading = false, string? UdtFile = null);
+                                     string OutputName = "coverage", string? CitiesFile = null, bool NoShading = false, string? UdtFile = null,
+                                     MemberRadio? MyRadio = null, RepeaterReceive? Receive = null);
 
 /// <summary>What a job folder records about itself (job.json), for the job history.</summary>
 public sealed record JobRecord(string Kind, string Transmitter, DateTime Created, CoverageOptions? Coverage, RadioSettings? Radio,
@@ -55,6 +59,7 @@ public sealed record JobRecord(string Kind, string Transmitter, DateTime Created
             CoverageKind.FieldStrength => "signal strength",
             CoverageKind.PowerDbm => "received power",
             CoverageKind.PathLoss => "path loss",
+            CoverageKind.BothWays => $"both ways, {c.MyRadio?.Name ?? "a radio"}",
             _ => "line of sight",
         };
         return $"{Created:yyyy-MM-dd HH:mm}  {Transmitter}, {c.Radius:0.##} {(c.Metric ? "km" : "mi")}, {kind}, RX {c.RxHeight:0.##} {(c.Metric ? "m" : "ft")}" +
@@ -108,6 +113,13 @@ public sealed class CoverageJob
         if (miles > max)
             return $"SPLAT!{(o.Hd ? " HD" : "")} can map at most about {(o.Metric ? Math.Floor(max * 1.609344) : max)} {unit} around {tx.Name} (it holds {(o.Hd ? Terrain.HdMaxTiles : Terrain.StandardMaxTiles)} terrain tiles); beyond that it cuts the map short. Use a smaller radius{(o.Hd ? " or standard terrain" : "")}.";
         if (!(o.RxHeight > 0 && o.RxHeight <= 3000)) return $"Enter the receiver antenna height above ground in {(o.Metric ? "meters" : "feet")}.";
+        if (o.Kind == CoverageKind.BothWays)
+        {
+            if (o.MyRadio == null) return "Choose your radio for the both-ways map.";
+            if (o.MyRadio.Problem() is { } mp) return "Your radio: " + mp;
+            if (o.Receive == null) return $"The both-ways map needs {tx.Name.Trim()}'s repeater receiver numbers: set them in Analyze a path (Repeater receiver), or import the repeater's station file.";
+            if (o.Receive.Problem() is { } rp2) return "Repeater receiver: " + rp2;
+        }
         if (o.Kind != CoverageKind.LineOfSight)
         {
             var r = radio.Clone();
@@ -140,6 +152,10 @@ public sealed class CoverageJob
         // The pattern shapes the signal, so it isn't used for line of sight (SPLAT! ignores it there).
         if (o.Kind != CoverageKind.LineOfSight) tx.Pattern?.WriteFor(folder, job.TxFile);
         if (o.UdtFile != null) File.Copy(o.UdtFile, Path.Combine(folder, UserTerrain.JobFileName));
+        // Stage G9: the both-ways map is SPLAT!'s -dbm map painted with the verdict levels (SPLAT! reads <tx>.dcf).
+        if (o.Kind == CoverageKind.BothWays)
+            File.WriteAllText(Path.Combine(folder, job.TxFile + ".dcf"),
+                BothWaysMap.Dcf(BothWaysMap.Bands(job.Radio.ErpWatts, o.MyRadio!, o.Receive!), $"{tx.Name.Trim()} and {o.MyRadio!.Name}"), Encoding.ASCII);
         File.WriteAllText(Path.Combine(folder, PathJob.ReRunFile), job.ReRunScript(), Encoding.ASCII);
         job.Record(false, null, null, "running");
         return job;
@@ -160,8 +176,8 @@ public sealed class CoverageJob
         if (Options.UdtFile != null) a.AddRange(new[] { "-udt", UserTerrain.JobFileName });
         if (Options.NoShading) a.Add("-ngs");
         a.Add("-kml");
-        if (Options.Kind == CoverageKind.PowerDbm) a.Add("-dbm");
-        if (Options.Smooth) a.Add("-sc");
+        if (Options.Kind is CoverageKind.PowerDbm or CoverageKind.BothWays) a.Add("-dbm");
+        if (Options.Smooth && Options.Kind != CoverageKind.BothWays) a.Add("-sc");   // the verdict map has no in-between colors
         if (Options.Metric) a.Add("-metric");
         if (Options.Model == PathModel.LongleyRice) a.Add("-olditm");
         return a;

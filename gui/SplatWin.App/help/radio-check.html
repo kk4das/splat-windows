@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Will my radio work?</title>
+<meta name="order" content="47">
+<meta name="keywords" content="will my radio work; talk-in; talk-out; repeater; handheld; mobile; base station; HT; margin; sensitivity; microvolts; 12 dB SINAD; verdict; solid; marginal; both-ways map; repeater receiver; feed line; coax; indoors; station file; share; import; K4HTA">
+<link rel="stylesheet" href="help.css">
+</head>
+<body>
+<h1>Will my radio work?</h1>
+<p class="lead">Whether your radio will work through a repeater from a given place, both ways:
+<b>talk-out</b> is the repeater reaching you (can you hear it?), <b>talk-in</b> is you reaching the
+repeater (can it hear you?). The app works it out from SPLAT!'s own numbers and your radio's power,
+antenna and receiver, and says it in plain words.</p>
+<p>It answers for one place in <a href="path-analysis.html">Analyze a path</a>, and for a whole area
+on a <a href="#both-ways-map">both-ways coverage map</a>. Neither changes how SPLAT! itself works:
+this is arithmetic on what it reports.</p>
+
+<h2 id="setup">What it needs</h2>
+<ol>
+  <li><b>The repeater</b>, as a station with its radio settings (frequency and ERP). For the club's
+      repeater, the easiest way is its <a href="#station-files">station file</a>, which brings
+      everything below with it.</li>
+  <li><b>The repeater's receiver</b>, for talk-in. In <span class="ui">Analyze a path</span>, with the
+      repeater as the <span class="ui">Transmitter</span>, open <span class="ui">Repeater receiver (for
+      talk-in)</span>, tick <span class="ui">This transmitter is a repeater</span>, and enter:
+    <ul>
+      <li><b>Sensitivity</b>, in µV for 12 dB SINAD (the figure on the spec sheet; 0.2 is typical).</li>
+      <li><b>Antenna gain</b>, in dBi. A spec sheet in dBd: add 2.15.</li>
+      <li><b>Feed line and duplexer loss</b>, in dB, together.</li>
+      <li><b>Site noise allowance</b>, in dB: how much local noise raises what the receiver needs.
+          Leave it at 0 unless the site is known to be noisy.</li>
+    </ul>
+      These are saved with the repeater's station.</li>
+  <li><b>Your radio</b>. Choose the <span class="ui">Receiver</span> (where you'll be), then under
+      <span class="ui">Your radio</span> pick a saved radio or start a new one from a typical
+      handheld, mobile or base station, and adjust it:
+    <ul>
+      <li><b>Power</b>, in watts.</li>
+      <li><b>Antenna gain</b>, in dBi. A handheld's stock antenna is about −5 dBi (it's short and next
+          to your body); a quarter-wave on a car roof about 0; a base station's vertical about 3.</li>
+      <li><b>Feed-line loss</b>, in dB. For a base station, <span class="ui">Work out the coax loss</span> works it
+          out from the cable type and length at the repeater's frequency (typical manufacturers'
+          figures).</li>
+      <li><b>Receiver sensitivity</b>, in µV for 12 dB SINAD. 0.2 is typical of today's radios.</li>
+      <li><b>Antenna height</b> above the ground, in feet. Leave it empty to use the receiving
+          station's height. A handheld or mobile is about 6 ft.</li>
+      <li><b>Used indoors</b>: a building costs about 10 dB each way. That's a rough average; a wood house
+          can cost less, a concrete or metal building a lot more.</li>
+    </ul>
+      The radio is saved with the receiving station when you click <span class="ui">Analyze</span>,
+      under the name you gave it, so you can pick it again next time.</li>
+</ol>
+
+<h2 id="verdicts">What the answers mean</h2>
+<p>Each direction is compared with what the receiving end needs (its sensitivity, plus any noise
+allowance). The difference is the <b>margin</b>, in dB:</p>
+<table>
+  <tr><th>Margin</th><th>Verdict</th></tr>
+  <tr><td>20 dB or more</td><td><b>Solid</b></td></tr>
+  <tr><td>10 to 20 dB</td><td><b>Should work</b>, though it may be noisy in spots</td></tr>
+  <tr><td>0 to 10 dB</td><td><b>Marginal</b>: may not work reliably</td></tr>
+  <tr><td>below 0 dB</td><td><b>Not expected to work</b></td></tr>
+</table>
+<p>A margin is needed because the models give a typical figure: from one spot to the next a few
+yards away, and from minute to minute, the real signal goes up and down by 10 dB or more.</p>
+<p>The two directions together give one answer: <b>solid both ways</b>, <b>should work both
+ways</b>, <b>marginal</b>, <b>not expected to work</b>, or one of the lopsided ones:</p>
+<ul>
+  <li><b>Hears the repeater, but can't get in</b>: the usual case with a handheld. The repeater
+      transmits far more power than you do, so you hear it from places it can't hear you.</li>
+  <li><b>Gets into the repeater, but won't hear it well</b>: your radio transmits more strongly than
+      the repeater reaches you (a high-power base station with a good antenna, for example).</li>
+</ul>
+
+<h2 id="summary">In the path summary</h2>
+<p>After <span class="ui">Analyze</span>, the summary has a box with the verdict, then a line for
+each direction: the signal level at the receiving end, in dBm, and how much more (or less) that is
+than it needs. Its border is green for solid, yellow for marginal, red for not expected to work.</p>
+<p><span class="ui">How this was worked out</span> opens the arithmetic, one line per step, so you can
+check it against your own numbers:</p>
+<ul>
+  <li><b>Talk-out</b>: SPLAT!'s received power (what an ideal 0 dBi antenna would deliver), plus your
+      antenna's gain, less your feed line and any building loss.</li>
+  <li><b>Talk-in</b>: your transmit power plus your antenna gain, less your feed line and building
+      loss; less the path loss; plus the repeater antenna's gain, less its feed line and duplexer.</li>
+</ul>
+<p id="one-run">Talk-in uses the path loss of SPLAT!'s run <i>from the repeater</i>. A real path loses
+the same both ways round, but the models don't always agree with themselves: run from the other end,
+they can differ by 15 dB or more, depending on which end they treat as the transmitter. Using one
+run for both directions keeps the comparison fair. If the repeater has an
+<a href="stations.html#antenna-pattern">antenna pattern</a>, the loss includes it, because the
+repeater receives on the same antenna.</p>
+
+<h2 id="both-ways-map">The both-ways map</h2>
+<p>In <span class="ui">Coverage map</span>, choose the repeater, then <span class="ui">What to
+show</span>: <span class="ui">Will my radio work? (both ways)</span>, and <span class="ui">Your
+radio</span>: one saved with any of your stations, or a typical handheld, mobile or base station.
+The repeater needs its receiver numbers (see <a href="#setup">above</a>). If the radio has an antenna
+height, the map uses it instead of the <span class="ui">Receiver antenna</span> height.</p>
+<p>The map is painted by verdict, with its own key beside it:</p>
+<ul>
+  <li><b>Dark green</b>: solid both ways.</li>
+  <li><b>Light green</b>: should work both ways.</li>
+  <li><b>Yellow</b>: marginal.</li>
+  <li><b>Pink</b>: hears the repeater, but can't get in. <b>Blue</b>: gets in, but won't hear it well.</li>
+  <li><b>No color</b>: not expected to work either way.</li>
+</ul>
+<p>Click the map to read the verdict at a point. SPLAT! rounds each point's power to a whole dBm
+before it picks a color, so a point within about 1 dB of a boundary can show one color worse than it
+is, but never better. The key shows the power level (in dBm, as SPLAT! reports it) where each color
+begins.</p>
+<p><span class="ui">Smooth color bands</span> (in <span class="ui">More options</span>) doesn't apply to
+this map: in-between colors would mix two verdicts.</p>
+
+<h2 id="readout">Reading other maps with your radio</h2>
+<p>On a <b>signal strength</b> or <b>received power</b> map, choose <span class="ui">Your
+radio</span> before you click <span class="ui">Run</span> (or any time after). A click on the map then
+also says how your radio would do there: talk-out and talk-in, each as "at least" some margin, from the
+bottom of the color band at that point. Talk-in needs the repeater's receiver numbers.</p>
+
+<h2 id="station-files">Station files: sharing a repeater</h2>
+<p>A station file holds one station with everything set up for it: position, antenna height, radio
+settings, antenna pattern, the repeater's receiver, and any radios saved with it.</p>
+<ul>
+  <li><b>To add one</b>: click <span class="ui">Import…</span> and choose the <code>.json</code> file.
+      If you already have a station of that name, the app asks whether to replace it; radios you saved
+      with it are kept.</li>
+  <li><b>The club's repeater</b>: <code>K4HTA.json</code> is in the <code>Stations</code> folder where
+      you unzipped the app. Import it, and the repeater is ready for both talk-out and talk-in.</li>
+  <li><b>To make one</b>: select the station in the list and click <span class="ui">Share…</span>.
+      Send the file to whoever needs it.</li>
+</ul>
+
+<h2 id="limits">How far to trust it</h2>
+<ul>
+  <li>It's as good as the model and the numbers you give it. Treat the verdicts as a good guide to
+      where it will work and where it won't, and the margins near a boundary as a toss-up.</li>
+  <li>The verdict levels (20, 10 and 0 dB) are a common rule of thumb, not a standard.</li>
+  <li>Noise at your own end (from a computer, a charger, power lines) isn't included. If your area is
+      noisy, the real talk-out margin is less.</li>
+  <li>Hand-held use is harder than the numbers suggest: holding the radio low, or behind your body,
+      can cost several dB more.</li>
+</ul>
+<p>See also: <a href="path-analysis.html">Path analysis</a>, <a href="coverage-maps.html">Coverage
+maps</a>, <a href="radio-settings.html">Radio settings</a>, <a href="glossary.html">Glossary</a>.</p>
+</body>
+</html>

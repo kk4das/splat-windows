@@ -24,6 +24,17 @@ public sealed class LoadedMap
     public required RgbImage Source { get; init; }       // SPLAT!'s pixels, for the click readout
     public ColourKey? Key { get; init; }                 // the color file SPLAT! painted with, if found
     public bool LineOfSight { get; init; }
+    public IReadOnlyList<BothWaysMap.Band>? BothWays { get; init; }   // stage G9: a both-ways map's verdict bands
+
+    /// <summary>The color SPLAT! painted at a point, or null outside the map.</summary>
+    public (byte R, byte G, byte B)? PixelAt(double lat, double lon)
+    {
+        if (lat > Kml.North || lat < Kml.South || lon < Kml.West || lon > Kml.East) return null;
+        int x = Math.Clamp((int)((lon - Kml.West) / (Kml.East - Kml.West) * Width), 0, Width - 1);
+        int y = Math.Clamp((int)((Kml.North - lat) / (Kml.North - Kml.South) * Height), 0, Height - 1);
+        int i = (y * Width + x) * 3;
+        return (Source.Pixels[i], Source.Pixels[i + 1], Source.Pixels[i + 2]);
+    }
 
     /// <summary>
     /// What the map shows at a point, read from the color SPLAT! painted there (so a band, not
@@ -31,17 +42,14 @@ public sealed class LoadedMap
     /// </summary>
     public string? Probe(double lat, double lon)
     {
-        if (lat > Kml.North || lat < Kml.South || lon < Kml.West || lon > Kml.East) return null;
-        int x = Math.Clamp((int)((lon - Kml.West) / (Kml.East - Kml.West) * Width), 0, Width - 1);
-        int y = Math.Clamp((int)((Kml.North - lat) / (Kml.North - Kml.South) * Height), 0, Height - 1);
-        int i = (y * Width + x) * 3;
-        byte r = Source.Pixels[i], g = Source.Pixels[i + 1], b = Source.Pixels[i + 2];
+        if (PixelAt(lat, lon) is not var (r, g, b)) return null;
         if (LineOfSight)
         {
             if (r == 0 && g == 255 && b == 0) return "line of sight to the transmitter";
             if ((r == g && g == b) || (r == 0 && g == 0 && b == 170)) return "no line of sight";
             return "a SPLAT! marking (site or label)";
         }
+        if (BothWays != null) return BothWaysMap.Describe(BothWays, r, g, b) ?? "a SPLAT! marking (site or label)";
         if (Key == null) return null;
         return Key.Describe(r, g, b, smooth: true) ?? "a SPLAT! marking (site or label)";
     }
@@ -102,13 +110,19 @@ public static class MapLoader
         bool los = name.Contains("Line-of-Sight", StringComparison.OrdinalIgnoreCase);
         string? ext = name.Contains("Power Level") ? ".dcf" : name.Contains("Signal Strength") ? ".scf" : name.Contains("Path Loss") ? ".lcf" : null;
         ColourKey? key = null;
+        IReadOnlyList<BothWaysMap.Band>? both = null;
         if (ext != null && Directory.GetFiles(dir, "*" + ext) is { Length: 1 } cf)   // exactly one, or it's unclear which
         {
-            try { key = ColourKey.Load(cf[0]); } catch (InvalidDataException) { }
+            try
+            {
+                key = ColourKey.Load(cf[0]);
+                if (ext == ".dcf") both = BothWaysMap.Read(File.ReadAllText(cf[0], System.Text.Encoding.Latin1));
+            }
+            catch (InvalidDataException) { }
         }
         return new LoadedMap { KmlPath = kmlPath, Kml = kml, MercatorPng = merc, OriginalPng = originalPng, Kmz = kmz,
                                Width = src.Width, Height = src.Height, ColourKeyPng = keyPng, ClearWhite = clearWhite,
-                               Source = src, Key = key, LineOfSight = los };
+                               Source = src, Key = key, LineOfSight = los, BothWays = both };
     }
 
     /// <summary>The JSON the map page's splat.showMap() takes.</summary>

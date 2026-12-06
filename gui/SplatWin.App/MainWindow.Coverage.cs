@@ -45,6 +45,7 @@ public partial class MainWindow
             CovShadingBox.IsChecked = s.TerrainShading;
         }
         ShowTerrain();
+        LoadCovRadios();
         CovKindBox_SelectionChanged(this, null!);
         RefreshHistory();
         ShowView(View.Coverage);
@@ -61,18 +62,28 @@ public partial class MainWindow
             ? $"{tx.Name}'s radio settings (saved with it). Changes are saved when you click Run."
             : $"No radio settings for {tx.Name} yet: enter the frequency and ERP (the rest are SPLAT!'s documented defaults; change them in Analyze a path).";
         CovRadioHint.Text += tx.Pattern != null ? $" Antenna pattern: {tx.Pattern.Describe()}." : "";
+        CovMyRadioBox_SelectionChanged(this, null!);
     }
 
     void CovKindBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (CovKindHint == null) return;
-        CovKindHint.Text = (CoverageKind)Math.Max(0, CovKindBox.SelectedIndex) switch
+        var kind = (CoverageKind)Math.Max(0, CovKindBox.SelectedIndex);
+        CovKindHint.Text = kind switch
         {
             CoverageKind.FieldStrength => "The signal a receiver would get, in dBµV/m, from the transmitter's ERP. SPLAT!'s color key comes with the map.",
-            CoverageKind.PowerDbm => "The power a receiver's antenna would deliver, in dBm (into a dipole). SPLAT!'s color key comes with the map.",
+            CoverageKind.PowerDbm => "The power a receiver would get, in dBm, from an ideal (0 dBi) antenna. SPLAT!'s color key comes with the map.",
             CoverageKind.PathLoss => "The loss between the antennas, in dB. The ERP isn't used.",
+            CoverageKind.BothWays => "Where your radio should work through the repeater, both ways: hearing it (talk-out) and getting into it (talk-in). Uses the repeater's receiver numbers.",
             _ => "Where a receiver antenna at this height can see the transmitter's antenna, in green. No radio settings needed.",
         };
+        // The radio matters for the both-ways map, and for reading a signal or power map in your radio's terms.
+        CovMyRadioPanel.Visibility = kind is CoverageKind.FieldStrength or CoverageKind.PowerDbm or CoverageKind.BothWays
+            ? Visibility.Visible : Visibility.Collapsed;
+        // The both-ways map is for a radio: start from a typical handheld if none is chosen.
+        if (kind == CoverageKind.BothWays && CovMyRadioBox.SelectedItem is RadioChoice { Saved: null, New: null } && CovMyRadioBox.ItemsSource is List<RadioChoice> list)
+            CovMyRadioBox.SelectedItem = list.First(i => i.New == RadioKind.Handheld);
+        CovMyRadioBox_SelectionChanged(this, null!);
     }
 
     void CovMetric_Click(object sender, RoutedEventArgs e)
@@ -98,6 +109,14 @@ public partial class MainWindow
         var kind = (CoverageKind)Math.Max(0, CovKindBox.SelectedIndex);
         if (Read(CovRadiusBox) is not double radius) { CovError.Text = "Enter the radius as a number."; return; }
         if (Read(CovRxBox) is not double rxh) { CovError.Text = "Enter the receiver antenna height as a number."; return; }
+        MemberRadio? myRadio = null; RepeaterReceive? receive = null;
+        if (kind == CoverageKind.BothWays)
+        {
+            myRadio = (CovMyRadioBox.SelectedItem as RadioChoice) is { } ch ? ch.Saved?.Clone() ?? (ch.New is { } k ? MemberRadio.Preset(k) : null) : null;
+            receive = tx?.Receive;
+            // The receiver height is the radio's own, when it has one.
+            if (myRadio?.HeightFeet is double hf) rxh = CovMetricBox.IsChecked == true ? hf * 0.3048 : hf;
+        }
         var radio = tx?.Radio?.Clone() ?? new RadioSettings();
         if (kind != CoverageKind.LineOfSight)
         {
@@ -111,7 +130,7 @@ public partial class MainWindow
         }
         var o = new CoverageOptions(kind, radius, rxh, CovMetricBox.IsChecked == true, CovHdBox.IsChecked == true,
                                     CovSmoothBox.IsChecked == true, CovModelBox.SelectedIndex == 1 ? PathModel.LongleyRice : PathModel.Itwom,
-                                    NoShading: CovShadingBox.IsChecked != true, UdtFile: _udtFile);
+                                    NoShading: CovShadingBox.IsChecked != true, UdtFile: _udtFile, MyRadio: myRadio, Receive: receive);
         if (CoverageJob.Problem(tx, radio, o, App.EngineDir) is { } p) { CovError.Text = p; return; }
 
         // The radio settings belong to the transmitter: save them with it (not for line of sight, which doesn't use them).
@@ -168,7 +187,15 @@ public partial class MainWindow
         CovResultText.Text = rec?.Coverage != null ? rec.Describe() : Path.GetFileName(folder);
         CovResultNote.Text = note;
         CovKeyImage.Source = null;
-        if (_map?.ColourKeyPng is { } key && File.Exists(key))
+        _covShown = rec;
+        CovVerdictKey.Children.Clear();
+        CovVerdictKey.Visibility = Visibility.Collapsed;
+        if (_map?.BothWays is { } bands)
+        {
+            ShowVerdictKey(bands, rec);
+            CovKeyText.Text = "Click the map to read the verdict at a point. SPLAT! rounds each point's power to a whole dBm, so near a boundary a point can show one color worse, never better.";
+        }
+        else if (_map?.ColourKeyPng is { } key && File.Exists(key))
         {
             var bmp = new BitmapImage();
             bmp.BeginInit(); bmp.CacheOption = BitmapCacheOption.OnLoad; bmp.UriSource = new Uri(key); bmp.EndInit();

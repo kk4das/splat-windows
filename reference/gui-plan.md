@@ -1,7 +1,7 @@
 # SPLAT! for Windows: GUI front end, plan for owner review (2026-11-22)
 
 **Status: in progress.** All decisions G1–G8 made 2026-11-22. G0 approved; G1 (stations,
-plus street addresses) passed the owner's check; G2 (QRZ) passed the owner's check 2026-11-22; G3 (path) passed the owner's check 2026-11-22; G4 (coverage) passed the owner's check 2026-11-23; G5 (Google Earth and polish) passed the owner's review 2026-11-23; G6 (help and getting started) passed the owner's review 2026-11-24 (with American spelling throughout). Progress is in the runbook and `reports\`.
+plus street addresses) passed the owner's check; G2 (QRZ) passed the owner's check 2026-11-22; G3 (path) passed the owner's check 2026-11-22; G4 (coverage) passed the owner's check 2026-11-23; G5 (Google Earth and polish) passed the owner's review 2026-11-23; G6 (help and getting started) passed the owner's review 2026-11-24 (with American spelling throughout). G9 ("Will my radio work?") built and checked 2026-12-05; waits on the owner's review. Progress is in the runbook and `reports\`.
 
 ## The owner's request
 > "plan a GUI front end to eliminate the need for command line and make it a modern windows
@@ -277,7 +277,8 @@ arrived 2026-12-05 (runbook, Backlog). The owner: "Plan 1.0."
   G14), then adjust: transmit power (W), antenna gain (dBi), feed-line loss (dB), receiver
   sensitivity (default 0.2 µV, -121 dBm), and **indoors** (adds a building loss both ways). Saved
   with the station, like the transmitter's radio settings are now. A member can keep several
-  ("handheld indoors", "car").
+  ("handheld indoors", "car"). A radio's **antenna height** (6 ft for the handheld and mobile
+  presets; the station's own for a base) is the receiver height in its SPLAT! runs.
 - **The repeater's receive side.** A repeater station gets three more numbers beside its ERP:
   receiver sensitivity, antenna gain, and feed-line plus duplexer loss, plus a **site noise
   allowance** (decision G16). K4HTA: -121 dBm, 8.15 dBi, 3.7 dB. How members get them: decision G15.
@@ -306,16 +307,24 @@ arrived 2026-12-05 (runbook, Backlog). The owner: "Plan 1.0."
   - Talk-in at the repeater's receiver = member power (dBm) + member antenna gain - member feed loss
     - indoor loss - SPLAT!'s path loss + repeater antenna gain - repeater feed and duplexer loss.
   - Margin = level - (receiver sensitivity + any site noise allowance).
-- **Path loss is taken as the same both ways** (the Longley-Rice models are reciprocal). Checked, not
-  assumed: run all the path test cases both ways round; if any differs by more than 0.5 dB, the
-  talk-in figure uses a second SPLAT! run with the ends swapped instead.
+- **Path loss both ways: SPLAT!'s run from the repeater** (decision G19). Checked, not assumed
+  (`scripts\g9_reciprocity.ps1`, `tests
+esults\stageG9-reciprocity.txt`): run both ways round, 128
+  paths (K4HTA to the test stations and 30 member-like points at 6 ft, 3 to 40 mi; ITWOM and
+  Longley-Rice; 146.685 and 446 MHz), SPLAT!'s loss is **not** reciprocal: 108 pairs differ by more
+  than 0.5 dB; ITWOM by up to 24.6 dB (median 14.9), and lower with the member transmitting in 61 of
+  64; Longley-Rice by up to 28.9 dB (median 3.2). K4HTA-KK4DAS: 116.68 dB out, 97.31 dB back (ITWOM;
+  "double" vs "single horizon"). Real paths are reciprocal, so the loss from the repeater's run (the
+  one its coverage maps use) is used for talk-in too, and path analysis, the map readout and the
+  both-ways map agree. The help says so. A member transmitting from a low antenna would otherwise get
+  a talk-in figure typically 15 dB better than talk-out on the same path.
 - The existing hint "in dBm (into a dipole)" for received-power maps is corrected: it is into an
   ideal 0 dBi antenna.
 
 **Checks (shown to fire, as always)**
 - Arithmetic: unit tests against worked examples done by hand, including the trustee's numbers and
   the "10.4 dB" handheld imbalance in the runbook; each verdict boundary, both sides of it.
-- Reciprocity: the both-ways path runs above, with the largest difference reported.
+- Reciprocity: the both-ways runs above, kept as a record (decision G19).
 - Both-ways map: the `.dcf` thresholds equal the app's verdict levels; at sample points, the map's
   verdict equals a path analysis to that point (allowing for SPLAT!'s map vs. path sampling).
 - Window tests for the radio editor, the summary lines and the map; the equivalence gates run again
@@ -330,8 +339,7 @@ arrived 2026-12-05 (runbook, Backlog). The owner: "Plan 1.0."
 **Then 1.0** (decision G18): after G9, the owner's review and the club's 0.9.2 feedback, drop
 "(preview)", publish 1.0 as a full release, and e-mail the club.
 
-**Not in this stage:** antenna patterns for the member's radio (omni only); antenna height from the
-radio rather than the station; clutter, trees and buildings; digital modes beyond showing the
+**Not in this stage:** antenna patterns for the member's radio (omni only); clutter, trees and buildings; digital modes beyond showing the
 DR-2X's digital sensitivity as a preset value.
 
 ## Decisions for the owner
@@ -355,3 +363,4 @@ DR-2X's digital sensitivity as a preset value.
 | **G16** | **K4HTA site noise allowance** (stage G9): local noise or desense at the MITRE site is unknown, and nothing is logged | **DECIDED 2026-12-05 as recommended** (owner). Was recommended:** 0 dB at first, shown as a setting on the repeater, then set from the members' reality-check survey. Alternative: a cautious 6 dB from the start. |
 | **G17** | **The "both ways" map in 1.0, or later?** (stage G9) | **DECIDED 2026-12-05 as recommended** (owner). Was recommended: in 1.0.** SPLAT! draws it from its own color file, so it costs little and is checked the same way. |
 | **G18** | **When 1.0 ships** | **Recommended:** after G9, the owner's (and the trustee's) review and the 0.9.2 feedback: a full release (no longer "(preview)"), with a club e-mail and the K4HTA station file. |
+| **G19** | **Talk-in path loss** (stage G9): SPLAT!'s loss differs by direction (up to 24.6 dB with ITWOM; K4HTA-KK4DAS 116.68 dB out, 97.31 back) | **DECIDED 2026-12-05: the repeater's run, both ways** (owner, as recommended). Real paths are reciprocal; path analysis, the map readout and the both-ways map agree. Alternatives were: each direction its own run (talk-in typically ~15 dB more hopeful than talk-out, and no both-ways map); the worse of the two (maps and path analysis could disagree). |

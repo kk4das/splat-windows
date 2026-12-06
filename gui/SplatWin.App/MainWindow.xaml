@@ -71,8 +71,8 @@
                 <UniformGrid x:Name="NavBar" Rows="2" Columns="2" Margin="0,4,0,12">
                     <Button x:Name="AddButton" Content="Add station…" Padding="10,5" Margin="0,0,4,4" HorizontalAlignment="Stretch" Click="Add_Click"
                             ToolTip="Add a station by call sign, address, grid square, coordinates or a click on the map"/>
-                    <Button x:Name="ImportButton" Content="Import .qth…" Padding="10,5" Margin="4,0,0,4" HorizontalAlignment="Stretch" Click="Import_Click"
-                            ToolTip="Add stations from SPLAT! .qth files (a .lrp, .az or .el file beside one comes too)"/>
+                    <Button x:Name="ImportButton" Content="Import…" Padding="10,5" Margin="4,0,0,4" HorizontalAlignment="Stretch" Click="Import_Click"
+                            ToolTip="Add stations from station files (such as the club's repeater) or SPLAT! .qth files (a .lrp, .az or .el file beside one comes too)"/>
                     <Button x:Name="PathButton" Content="Analyze a path…" Padding="10,5" Margin="0,4,4,0" HorizontalAlignment="Stretch" Click="PathOpen_Click"
                             ToolTip="Pick a transmitter and a receiver and run SPLAT!'s path analysis"/>
                     <Button x:Name="CoverageButton" Content="Coverage map…" Padding="10,5" Margin="4,4,0,0" HorizontalAlignment="Stretch" Click="CoverageOpen_Click"
@@ -88,6 +88,8 @@
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
                         <Button x:Name="EditButton" Content="Edit…" Padding="12,5" Click="Edit_Click" IsEnabled="False"/>
                         <Button x:Name="DeleteButton" Content="Delete" Padding="12,5" Margin="8,0,0,0" Click="Delete_Click" IsEnabled="False"/>
+                        <Button x:Name="ShareButton" Content="Share…" Padding="12,5" Margin="8,0,0,0" Click="Share_Click" IsEnabled="False"
+                                ToolTip="Save the station, with its settings, as a file others can add with Import"/>
                         <Button x:Name="ExportButton" Content="Export .qth…" Padding="12,5" Margin="8,0,0,0" Click="Export_Click" IsEnabled="False"
                                 ToolTip="Save the station as a SPLAT! .qth file, for the command line"/>
                     </StackPanel>
@@ -214,6 +216,7 @@
                             <ComboBoxItem Content="Received power (dBm)"/>
                             <ComboBoxItem Content="Path loss (dB)"/>
                             <ComboBoxItem Content="Line of sight"/>
+                            <ComboBoxItem Content="Will my radio work? (both ways)"/>
                         </ComboBox>
                         <Grid Margin="0,8,0,0">
                             <Grid.ColumnDefinitions>
@@ -231,6 +234,11 @@
                             </StackPanel>
                         </Grid>
                         <TextBlock x:Name="CovKindHint" Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+                        <StackPanel x:Name="CovMyRadioPanel" Margin="0,8,0,0">
+                            <TextBlock Text="Your radio" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                            <ComboBox x:Name="CovMyRadioBox" SelectionChanged="CovMyRadioBox_SelectionChanged" AutomationProperties.Name="Coverage your radio"/>
+                            <TextBlock x:Name="CovMyRadioHint" Style="{StaticResource Caption}" Margin="0,4,0,0"/>
+                        </StackPanel>
                         <Expander x:Name="CovMoreBox" Header="More options" Margin="0,10,0,0" AutomationProperties.Name="More options">
                             <StackPanel Margin="0,6,0,0">
                                 <TextBlock Text="Propagation model" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
@@ -273,6 +281,7 @@
                                 <TextBlock x:Name="CovResultNote" TextWrapping="Wrap" Margin="0,4,0,0" Style="{StaticResource Caption}"/>
                                 <Image x:Name="CovKeyImage" Margin="0,8,0,0" HorizontalAlignment="Left" Stretch="None"
                                        AutomationProperties.Name="Color key" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                                <StackPanel x:Name="CovVerdictKey" Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.Name="Verdict key"/>
                                 <TextBlock x:Name="CovKeyText" TextWrapping="Wrap" Margin="0,6,0,0" Style="{StaticResource Caption}"/>
                                 <Button x:Name="CovKeyHelpButton" Content="What does this mean?" Padding="10,4" Margin="0,8,0,0" HorizontalAlignment="Left"
                                         Click="HelpLink_Click" Tag="coverage-maps.html#color-key" ToolTip="How to read the color key and the map"/>
@@ -306,7 +315,7 @@
                         <DockPanel>
                             <Button x:Name="SwapButton" DockPanel.Dock="Right" Content="Swap" Padding="10,4" Margin="8,0,0,0" Click="Swap_Click"
                                     ToolTip="Swap the transmitter and the receiver"/>
-                            <ComboBox x:Name="RxBox" AutomationProperties.Name="Receiver"/>
+                            <ComboBox x:Name="RxBox" SelectionChanged="RxBox_SelectionChanged" AutomationProperties.Name="Receiver"/>
                         </DockPanel>
 
                         <TextBlock Style="{StaticResource Heading}" Text="Transmitter radio"/>
@@ -336,6 +345,103 @@
                         <Button x:Name="LrpButton" Content="Fill in from a SPLAT! file (.lrp)…" Padding="10,4" Margin="0,8,0,0" HorizontalAlignment="Left"
                                 Click="Lrp_Click" AutomationProperties.Name="Fill in from a SPLAT! file (.lrp)"
                                 ToolTip="Only if you already have one: copies the radio settings from a SPLAT! .lrp file made for the command-line SPLAT!. Most people never need this."/>
+
+                        <!-- Stage G9: the repeater's receive side, for talk-in -->
+                        <Expander x:Name="RepBox" Header="Repeater receiver (for talk-in)" Margin="0,12,0,0" AutomationProperties.Name="Repeater receiver">
+                            <StackPanel Margin="0,6,0,0">
+                                <CheckBox x:Name="RepOnBox" Checked="RepOn_Click" Unchecked="RepOn_Click"
+                                          AutomationProperties.Name="Use the repeater receiver numbers">
+                                    <TextBlock Text="This transmitter is a repeater: use these numbers for talk-in" TextWrapping="Wrap"/>
+                                </CheckBox>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,6" TextWrapping="Wrap"
+                                           Text="From the repeater's owner or trustee. Saved with the transmitter when you click Analyze."/>
+                                <Grid x:Name="RepFields">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="Receiver sensitivity (µV)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="RepSensBox" AutomationProperties.Name="Repeater sensitivity" ToolTip="The receiver's 12 dB SINAD sensitivity, from its specifications (0.2 µV is typical, -121 dBm)"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="Antenna gain (dBi)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="RepGainBox" AutomationProperties.Name="Repeater antenna gain" ToolTip="In dBi. A gain given in dBd is 2.15 dB less: 6 dBd = 8.15 dBi"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Margin="0,8,0,0">
+                                        <TextBlock Text="Feed line + duplexer (dB)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="RepLossBox" AutomationProperties.Name="Repeater feed line and duplexer loss" ToolTip="All the loss between the antenna and the receiver: coax, connectors and the duplexer"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,8,0,0">
+                                        <TextBlock Text="Site noise allowance (dB)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                                        <TextBox x:Name="RepNoiseBox" AutomationProperties.Name="Site noise allowance" ToolTip="Extra signal the repeater needs because of local noise or desense at its site. 0 unless known"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Expander>
+
+                        <!-- Stage G9: the receiving member's radio, for talk-out and talk-in -->
+                        <TextBlock Style="{StaticResource Heading}" Text="Your radio (talk-in and talk-out)"/>
+                        <TextBlock x:Name="MyRadioHint" Style="{StaticResource Caption}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                        <ComboBox x:Name="MyRadioBox" SelectionChanged="MyRadioBox_SelectionChanged" AutomationProperties.Name="Your radio"/>
+                        <StackPanel x:Name="MyRadioFields" Visibility="Collapsed" Margin="0,8,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Name" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                                    <TextBox x:Name="MyNameBox" MaxLength="40" AutomationProperties.Name="Radio name"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Transmit power (W)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                                    <TextBox x:Name="MyPowerBox" AutomationProperties.Name="Transmit power"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Margin="0,8,0,0">
+                                    <TextBlock Text="Antenna gain (dBi)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                                    <TextBox x:Name="MyGainBox" AutomationProperties.Name="Antenna gain" ToolTip="A handheld's stock antenna is about -5 dBi; a car's roof whip about 0; dBd + 2.15 = dBi"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,8,0,0">
+                                    <TextBlock Text="Feed-line loss (dB)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                                    <TextBox x:Name="MyLossBox" AutomationProperties.Name="Feed-line loss" ToolTip="Coax and connectors between the radio and the antenna. 0 for a handheld"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                                    <TextBlock Text="Receiver sensitivity (µV)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                                    <TextBox x:Name="MySensBox" AutomationProperties.Name="Receiver sensitivity" ToolTip="12 dB SINAD, from the radio's specifications; 0.2 µV (-121 dBm) is typical"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,8,0,0">
+                                    <TextBlock Text="Antenna height (ft)" Style="{StaticResource Caption}" Margin="0,0,0,3"/>
+                                    <TextBox x:Name="MyHeightBox" AutomationProperties.Name="Radio antenna height" ToolTip="Above the ground. Leave empty to use the station's antenna height"/>
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox x:Name="MyIndoorsBox" Margin="0,8,0,0" AutomationProperties.Name="Used indoors">
+                                <TextBlock Text="Used indoors (adds 10 dB of building loss each way)" TextWrapping="Wrap"/>
+                            </CheckBox>
+                            <Expander x:Name="CoaxBox" Header="Work out the coax loss" Margin="0,8,0,0" AutomationProperties.Name="Work out the coax loss">
+                                <StackPanel Margin="0,6,0,0">
+                                    <DockPanel>
+                                        <Button x:Name="CoaxUseButton" DockPanel.Dock="Right" Content="Use" Padding="10,3" Margin="8,0,0,0" Click="CoaxUse_Click"/>
+                                        <TextBox x:Name="CoaxFeetBox" DockPanel.Dock="Right" Width="60" Margin="8,0,0,0" AutomationProperties.Name="Coax length in feet"/>
+                                        <TextBlock DockPanel.Dock="Right" Text="feet" VerticalAlignment="Center" Margin="8,0,0,0" Style="{StaticResource Caption}"/>
+                                        <ComboBox x:Name="CoaxTypeBox" AutomationProperties.Name="Coax type"/>
+                                    </DockPanel>
+                                    <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                               Text="Typical loss from manufacturers' tables, at the frequency above. Add about 0.2 dB for connectors."/>
+                                </StackPanel>
+                            </Expander>
+                        </StackPanel>
 
                         <Expander x:Name="MoreBox" Header="Ground, climate and model" Margin="0,12,0,0" AutomationProperties.Name="Ground, climate and model">
                             <StackPanel Margin="0,6,0,0">
@@ -415,6 +521,20 @@
                             <StackPanel>
                                 <TextBlock x:Name="SumTitle" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                 <TextBlock x:Name="SumLos" TextWrapping="Wrap" Margin="0,6,0,0" FontWeight="SemiBold"/>
+                                <!-- Stage G9: will the member's radio work, both ways -->
+                                <Border x:Name="SumLinkBox" Visibility="Collapsed" Margin="0,8,0,2" Padding="8,6" CornerRadius="4" BorderThickness="1">
+                                    <StackPanel>
+                                        <TextBlock x:Name="SumVerdict" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="14"/>
+                                        <TextBlock x:Name="SumLinkLines" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        <Expander x:Name="SumHowBox" Header="How this is worked out" Margin="0,6,0,0" AutomationProperties.Name="How this is worked out">
+                                            <StackPanel>
+                                                <TextBlock x:Name="SumHow" FontFamily="Consolas" FontSize="11" Margin="0,4,0,0" TextWrapping="NoWrap"/>
+                                                <Button x:Name="SumLinkHelpButton" Content="What does this mean?" Padding="8,2" Margin="0,6,0,0" HorizontalAlignment="Left"
+                                                        Click="HelpLink_Click" Tag="radio-check.html" ToolTip="Talk-in, talk-out and the verdicts, in plain words"/>
+                                            </StackPanel>
+                                        </Expander>
+                                    </StackPanel>
+                                </Border>
                                 <TextBlock x:Name="SumNumbers" TextWrapping="Wrap" Margin="0,6,0,0" FontFamily="Consolas" FontSize="12"/>
                                 <TextBlock x:Name="SumWarning" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="#D13438" Visibility="Collapsed"/>
                                 <TextBlock x:Name="SumClearance" TextWrapping="Wrap" Margin="0,6,0,0" Style="{StaticResource Caption}"/>

@@ -18,6 +18,7 @@ param(
     [Parameter(Mandatory)] [string]$App,
     [Parameter(Mandatory)] [string]$Work,
     [int]$Port = 18733,
+    [switch]$NoMouse,   # skip the two checks that click the map with the real mouse (when another window may be on top)
     [string]$Shot = ''   # optional: a picture of the app's own window (PrintWindow; nothing else on screen)
 )
 $ErrorActionPreference = 'Stop'
@@ -37,12 +38,17 @@ $log = Join-Path $run 'fake-terrain.log'; $stop = Join-Path $run 'fake-terrain.s
 function St([string]$n, [double]$lat, [double]$lon, [double]$h) { [ordered]@{ Name = $n; Lat = $lat; Lon = $lon; AntennaHeight = $h; HeightUnit = 'Feet'; Source = 'test case'; Updated = '2026-11-22T00:00:00' } }
 [ordered]@{ Format = 'SPLATforWindows.stations'; Version = 1; Stations = @(
     (St 'K4HTA' 38.924216 -77.205793 240.0), (St 'KK4DAS' 38.96 -77.28 30.0)) } | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 $lib
+# G9: K4HTA's receiver (the trustee's numbers), for the both-ways map.
+$j = Get-Content $lib -Raw | ConvertFrom-Json
+$j.Stations[0] | Add-Member Receive ([ordered]@{ SensitivityUv = 0.2; AntennaGainDbi = 8.15; FeedLossDb = 3.7; NoiseAllowanceDb = 0 })
+$j | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 $lib
 
 $script:results = @()
 function Check([bool]$ok, [string]$what, [string]$detail = '') {
     $script:results += [pscustomobject]@{ Result = $(if ($ok) { 'PASS' } else { 'FAIL' }); Check = $what; Detail = $detail }
     Write-Host ("[{0}] {1}  {2}" -f $(if ($ok) { 'PASS' } else { 'FAIL' }), $what, ($detail -replace "`r?`n", ' | '))
 }
+function Skip([string]$what) { Write-Host "[SKIP] $what" }
 function Wait-For([scriptblock]$cond, [int]$ms = 10000) {
     $sw = [Diagnostics.Stopwatch]::StartNew()
     while ($sw.ElapsedMilliseconds -lt $ms) { $r = & $cond; if ($r) { return $r }; Start-Sleep -Milliseconds 200 }
@@ -54,6 +60,7 @@ function Hidden([string]$id) { $e = $script:win.FindFirst($TS::Descendants, (New
 function Click($el) { $el.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Milliseconds 250 }
 function SetText([string]$id, [string]$t) { (ById $id).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($t) }
 function Text([string]$id) { (ById $id).Current.Name }
+function Selected([string]$combo) { (ById $combo).GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection() | ForEach-Object { $_.Current.Name } }
 function Choose([string]$combo, [string]$item) {
     $c = ById $combo
     $c.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
@@ -89,6 +96,25 @@ function Click-MapMiddle {
 }
 # What SPLAT!'s files say a point should read, worked out here independently of the app: the pixel in the
 # job's .ppm under the KML's box, and its color's band in the job's .scf (SPLAT!'s band rule).
+# G9: what the both-ways map means at a point, from SPLAT!'s map and the app's color file (each level's
+# comment names its verdict); grey or white is no color.
+function Expected-Verdict([string]$job, [double]$lat, [double]$lon) {
+    [xml]$k = Get-Content (Join-Path $job 'coverage.kml') -Raw
+    $box = $k.GetElementsByTagName('LatLonBox')[0]
+    $n = [double]$box.north; $s = [double]$box.south; $e = [double]$box.east; $w = [double]$box.west
+    $b = [IO.File]::ReadAllBytes((Join-Path $job 'coverage.ppm'))
+    $hdr = [Text.Encoding]::ASCII.GetString($b, 0, 32) -split "`n"; $wd, $ht = [int[]]($hdr[1] -split ' '); $start = ($hdr[0..2] -join "`n").Length + 1
+    $x = [Math]::Min($wd - 1, [int][Math]::Floor(($lon - $w) / ($e - $w) * $wd)); $y = [Math]::Min($ht - 1, [int][Math]::Floor(($n - $lat) / ($n - $s) * $ht))
+    $i = $start + 3 * ($y * $wd + $x); $rgb = $b[$i], $b[$i + 1], $b[$i + 2]
+    if ($rgb[0] -eq $rgb[1] -and $rgb[1] -eq $rgb[2]) { return 'Not expected to work' }
+    foreach ($l in (Get-Content (Join-Path $job 'k4hta.dcf') | Where-Object { $_ -match '^\s*[-+]?\d+\s*:' })) {
+        $rest = ($l -split ':', 2)[1]; $c, $words = $rest -split ';', 2
+        $v = [int[]]($c -split ',' | ForEach-Object { $_.Trim() })
+        if ($v[0] -eq $rgb[0] -and $v[1] -eq $rgb[1] -and $v[2] -eq $rgb[2]) { return $words.Trim() }
+    }
+    return "color $($rgb -join ',')"
+}
+
 function Expected-Band([string]$job, [double]$lat, [double]$lon) {
     [xml]$k = Get-Content (Join-Path $job 'coverage.kml') -Raw
     $box = $k.GetElementsByTagName('LatLonBox')[0]
@@ -182,15 +208,18 @@ try {
     Check ($folder.Count -eq 1 -and ($pins -join ',') -eq 'KK4DAS') 'G5: Google Earth file has the stations (KK4DAS; K4HTA once, as SPLAT!''s)' ($pins -join ',')
 
     # G5: the click readout. One click in the middle of the map; the answer must be what SPLAT!'s own files say there.
-    $statusBefore = Text 'Status'
-    Click-MapMiddle
-    $said = Wait-For { $t = Text 'Status'; if ($t -ne $statusBefore -and $t -like '*(read from the map''s color, so approximate)') { $t } } 10000
-    $job2 = Get-ChildItem $jobs -Directory | Sort-Object Name | Select-Object -Last 1
-    if ($said -match '^(-?[\d.]+), (-?[\d.]+): (.*) \(read from') {
-        $want = Expected-Band $job2.FullName ([double]$Matches[1]) ([double]$Matches[2]); $got = $Matches[3]
-        Check ($got.StartsWith($want)) 'G5: click readout matches SPLAT!''s map and color file at that point' "app: $got / from the files: $want"
-    } else { Check $false 'G5: click readout matches SPLAT!''s map and color file at that point' "status: $(Text 'Status')" }
-    Check ((ById 'Web').Current.ItemStatus -like 'Readout: *') 'G5: readout given to screen readers' ((ById 'Web').Current.ItemStatus)
+    if ($NoMouse) { Skip 'G5: click readout (real mouse)' }
+    else {
+        $statusBefore = Text 'Status'
+        Click-MapMiddle
+        $said = Wait-For { $t = Text 'Status'; if ($t -ne $statusBefore -and $t -like '*(read from the map''s color, so approximate)') { $t } } 10000
+        $job2 = Get-ChildItem $jobs -Directory | Sort-Object Name | Select-Object -Last 1
+        if ($said -match '^(-?[\d.]+), (-?[\d.]+): (.*) \(read from') {
+            $want = Expected-Band $job2.FullName ([double]$Matches[1]) ([double]$Matches[2]); $got = $Matches[3]
+            Check ($got.StartsWith($want)) 'G5: click readout matches SPLAT!''s map and color file at that point' "app: $got / from the files: $want"
+        } else { Check $false 'G5: click readout matches SPLAT!''s map and color file at that point' "status: $(Text 'Status')" }
+        Check ((ById 'Web').Current.ItemStatus -like 'Readout: *') 'G5: readout given to screen readers' ((ById 'Web').Current.ItemStatus)
+    }
 
     # 5. Cancel: an HD map (slow), canceled once SPLAT! is computing.
     (ById 'CovMoreBox').GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
@@ -279,6 +308,37 @@ try {
         Check ($f -like '*\coverage.kmz' -and (Test-Path $f) -and (ById 'StepsText' $ew).Current.Name -like '*Import KML file from computer*') 'G5: web steps name the Google Earth file to import' $f
         $ew.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
     } else { Check $false 'G5: web steps name the Google Earth file to import' 'window not found' }
+
+    # 6e. G9: the both-ways map, for a typical handheld and K4HTA's receiver.
+    Choose 'CovKindBox' 'Will my radio work? (both ways)'
+    Check ((Selected 'CovMyRadioBox') -eq 'Typical handheld') 'G9: the both-ways map starts from a typical handheld' (Selected 'CovMyRadioBox')
+    Choose 'CovMyRadioBox' 'None'
+    Run-Map
+    Check ((Text 'CovError') -eq 'Choose your radio for the both-ways map.') 'G9: refused without a radio' (Text 'CovError')
+    Choose 'CovMyRadioBox' 'Typical handheld'
+    Check ((Text 'CovMyRadioHint') -like 'Handheld: 5 W, antenna -5 dBi*antenna at 6 ft*') 'G9: the radio is described' (Text 'CovMyRadioHint')
+    Run-Map
+    Wait-Map
+    Check ((Text 'Status') -like 'Coverage map shown: *K4HTA, 20 mi, both ways, Handheld*RX 6 ft*') 'G9: both-ways map made' "$(Text 'Status') $(Text 'CovError')"
+    $job3 = Get-ChildItem $jobs -Directory | Sort-Object Name | Select-Object -Last 1
+    $dcf = Join-Path $job3.FullName 'k4hta.dcf'
+    Check ((Test-Path $dcf) -and (Get-Content $dcf -Raw) -like '*"both ways" map*Solid both ways*') 'G9: the job has its verdict color file' $dcf
+    $ra = Get-Content (Join-Path $job3.FullName 'run-again.cmd') -Raw
+    Check ($ra -like '* -dbm*' -and $ra -notlike '* -sc*') 'G9: SPLAT! ran a power map, without smoothing' $ra
+    Check ((ById 'CovKeyImage').Current.BoundingRectangle.Width -lt 1 -and (Text 'CovKeyText') -like 'Click the map to read the verdict at a point.*') 'G9: no SPLAT! dBm key, and the verdict note' (Text 'CovKeyText')
+    $top = [int](((Get-Content $dcf | Where-Object { $_ -match '^\s*[-+]?\d+\s*:' } | Select-Object -First 1) -split ':')[0])
+    $row = "Solid both ways (SPLAT!'s power $top dBm or more)"
+    Check ($null -ne (ByName $row)) 'G9: the verdict key starts at the color file''s first level' $row
+    if ($NoMouse) { Skip 'G9: click readout (real mouse)' }
+    else {
+        $statusBefore = Text 'Status'
+        Click-MapMiddle
+        $said = Wait-For { $t = Text 'Status'; if ($t -ne $statusBefore -and $t -like '*(read from the map''s color)') { $t } } 10000
+        if ($said -match '^(-?[\d.]+), (-?[\d.]+): (.*) \(read from') {
+            $want = Expected-Verdict $job3.FullName ([double]$Matches[1]) ([double]$Matches[2]); $got = $Matches[3]
+            Check ($got -eq $want) 'G9: click readout gives the verdict SPLAT!''s map and the color file give there' "app: $got / from the files: $want"
+        } else { Check $false 'G9: click readout gives the verdict SPLAT!''s map and the color file give there' "status: $(Text 'Status')" }
+    }
 
     # 7. Close.
     # Straight to path analysis and back, without the stations list in between; what was typed stays.

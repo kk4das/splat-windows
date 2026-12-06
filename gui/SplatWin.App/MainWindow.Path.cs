@@ -32,6 +32,7 @@ public partial class MainWindow
         RxBox.SelectedItem = RxBox.SelectedItem is Station r && list.Contains(r) && r != tx ? r : list.First(s => s != tx);
         TxBox.SelectedItem = tx;
         LoadRadio(tx);
+        if (RxBox.SelectedItem is Station rx0) LoadMyRadios(rx0);
         ShowTerrain();
         PathError.Text = "";
         ShowView(View.Path);
@@ -65,6 +66,7 @@ public partial class MainWindow
             : $"Not set for {tx.Name} yet. Enter them (the frequency and ERP are usually all you need); they are saved with {tx.Name} when you click Analyze.";
         RadioHint.Text += tx.Pattern != null ? $" Antenna pattern: {tx.Pattern.Describe()}." : " Antenna: the same in all directions (add a pattern with Edit…).";
         FillRadio(r);
+        LoadReceive(tx);
     }
 
     void FillRadio(RadioSettings r)
@@ -163,8 +165,13 @@ public partial class MainWindow
         var rx = RxBox.SelectedItem as Station;
         var (radio, options, bad) = ReadPathForm();
         if (bad != null) { PathError.Text = bad; return; }
-        if (PathJob.Problem(tx, rx, radio!, options!, App.TerrainFolder, App.EngineDir, checkTerrain: false) is { } p) { PathError.Text = p; return; }
-        var tiles = PathJob.TilesFor(tx!, rx!, options!);
+        // Stage G9: the repeater's receive side and the member's radio (optional).
+        var (myRadio, radioBad) = ReadMyRadio();
+        var (receive, recBad) = ReadReceive();
+        if ((radioBad ?? recBad) is { } gb) { PathError.Text = gb; return; }
+        var rxRun = rx == null ? null : WithRadioHeight(rx, myRadio);   // SPLAT! runs with the radio's antenna height
+        if (PathJob.Problem(tx, rxRun, radio!, options!, App.TerrainFolder, App.EngineDir, checkTerrain: false) is { } p) { PathError.Text = p; return; }
+        var tiles = PathJob.TilesFor(tx!, rxRun!, options!);
         if (tiles.Count > (options!.Hd ? Terrain.HdMaxTiles : Terrain.StandardMaxTiles)) { PathError.Text = Terrain.Problem(App.TerrainFolder, tiles, options.Hd); return; }
         _pathCts = new CancellationTokenSource();
         SetBusy(path: true, on: true);
@@ -184,8 +191,12 @@ public partial class MainWindow
             catch (Exception ex) { tx.Radio = before; PathError.Text = "The radio settings couldn't be saved with the station: " + ex.Message; return; }
         }
 
+        if (SaveLinkSettings(tx, rx!, myRadio, receive) is { } ls) { PathError.Text = ls; return; }
+        if (myRadio != null) LoadMyRadios(rx!, myRadio.Name);
+        _pathLink = myRadio == null ? null : (myRadio.Clone(), receive, tx.Name.Trim());
+
         PathJob job;
-        try { job = PathJob.Create(App.JobsDir, tx, rx!, radio!, options!, App.TerrainFolder, App.EngineDir); }
+        try { job = PathJob.Create(App.JobsDir, tx, rxRun!, radio!, options!, App.TerrainFolder, App.EngineDir); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         { PathError.Text = "The job folder couldn't be made: " + ex.Message; return; }
 
@@ -275,6 +286,7 @@ public partial class MainWindow
         SumWarning.Visibility = warn ? Visibility.Visible : Visibility.Collapsed;
         SumWarning.Text = warn ? $"{s.Model} error number {s.ErrorNumber}. {s.ErrorNote}\n{ModelWarnings.Explain(s.ErrorNumber)}" : "";
         SumClearance.Text = string.Join("\n", s.Clearance);
+        ShowLink(r);
         SummaryBox.Visibility = Visibility.Visible;
 
         foreach (var (kind, view, err) in new[] { (GraphKind.Profile, GraphProfile, ErrProfile), (GraphKind.Elevation, GraphElevation, ErrElevation),

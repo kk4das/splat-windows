@@ -92,14 +92,21 @@ under the four buttons, leaves without saving.</p>
 <ul>
   <li><span class="ui">Edit…</span> (or double-click a station) opens the editor with its pin.</li>
   <li><span class="ui">Delete</span> asks first. The previous list is kept as <code>stations.json.bak</code>.</li>
+  <li><span class="ui">Share…</span> saves the station, with its radio settings, antenna pattern,
+      repeater receiver and radios, as a station file (<code>.json</code>) that others add with
+      <span class="ui">Import…</span>. See <a href="radio-check.html#station-files">Station files</a>.</li>
   <li><span class="ui">Export .qth…</span> writes the station as a SPLAT! site file for the command line.
       SPLAT! wants longitude as degrees west, so the file has 77.2058 for 77.2058° W; the app does that for you.</li>
   <li>A station's radio settings (frequency, ERP and the rest) are kept with it too; see
       <a href="radio-settings.html">Radio settings</a>.</li>
 </ul>
 
-<h2 id="import">Importing .qth files</h2>
-<p><span class="ui">Import .qth…</span> adds stations from SPLAT! site files (several at once). Files
+<h2 id="import">Importing station files and .qth files</h2>
+<p><span class="ui">Import…</span> adds stations from station files (<code>.json</code>, made with
+<span class="ui">Share…</span>, such as the club's repeater in the app's <code>Stations</code> folder)
+and from SPLAT! site files (<code>.qth</code>), several at once. A station file brings everything with
+it; see <a href="radio-check.html#station-files">Station files</a>.</p>
+<p>For a <code>.qth</code> file, files
 of the same name beside a <code>.qth</code> come too: a <code>.lrp</code> brings its radio settings,
 <code>.az</code>/<code>.el</code> its antenna pattern. A .qth height is in feet unless the file says
 meters; check the imported heights. If a station of that name already exists, the app asks whether to

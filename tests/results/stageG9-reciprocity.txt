@@ -1,0 +1,135 @@
+Stage G9 reciprocity check, 2026-12-05 21:35: SPLAT!'s path loss, K4HTA (240 ft) to each site and back.
+Engine: D:\ClaudeAI\projects\SPLATWIN\dist\splat.exe. Terrain: data\sdf3 (3 arc-second). Limit: 0.5 dB.
+
+Model        Site           MHz       Where               Out dB  Back dB   Diff
+ITWOM        KK4DAS         146.685   30 ft               116.68    97.31  19.37
+ITWOM        Legion_Hall    146.685   6 ft                 94.26    91.23   3.03
+ITWOM        M01            146.685   3 mi at 0 deg       105.62   106.01   0.39
+ITWOM        M02            146.685   8 mi at 0 deg       114.64   101.85  12.79
+ITWOM        M03            146.685   15 mi at 0 deg      112.97   108.53   4.44
+ITWOM        M04            146.685   25 mi at 0 deg      132.40   110.66  21.74
+ITWOM        M05            146.685   40 mi at 0 deg      129.07   113.45  15.62
+ITWOM        M06            146.685   3 mi at 60 deg      105.61    91.12  14.49
+ITWOM        M07            146.685   8 mi at 60 deg      119.97   103.48  16.49
+ITWOM        M08            146.685   15 mi at 60 deg     123.00   117.73   5.27
+ITWOM        M09            146.685   25 mi at 60 deg     123.65   108.71  14.94
+ITWOM        M10            146.685   40 mi at 60 deg     129.98   115.07  14.91
+ITWOM        M11            146.685   3 mi at 120 deg     109.76    91.82  17.94
+ITWOM        M12            146.685   8 mi at 120 deg     124.73   112.54  12.19
+ITWOM        M13            146.685   15 mi at 120 deg    125.69   103.68  22.01
+ITWOM        M14            146.685   25 mi at 120 deg    120.94   108.70  12.24
+ITWOM        M15            146.685   40 mi at 120 deg    134.10   124.68   9.42
+ITWOM        M16            146.685   3 mi at 180 deg     103.52    89.28  14.24
+ITWOM        M17            146.685   8 mi at 180 deg     123.58   110.92  12.66
+ITWOM        M18            146.685   15 mi at 180 deg    131.86   119.27  12.59
+ITWOM        M19            146.685   25 mi at 180 deg    139.89   119.34  20.55
+ITWOM        M20            146.685   40 mi at 180 deg    132.36   114.60  17.76
+ITWOM        M21            146.685   3 mi at 240 deg     108.02   102.76   5.26
+ITWOM        M22            146.685   8 mi at 240 deg     118.51   100.05  18.46
+ITWOM        M23            146.685   15 mi at 240 deg    113.22   113.13   0.09
+ITWOM        M24            146.685   25 mi at 240 deg    128.00   111.22  16.78
+ITWOM        M25            146.685   40 mi at 240 deg    113.60   113.59   0.01
+ITWOM        M26            146.685   3 mi at 300 deg     108.23    91.73  16.50
+ITWOM        M27            146.685   8 mi at 300 deg     119.96    98.54  21.42
+ITWOM        M28            146.685   15 mi at 300 deg    118.87   103.70  15.17
+ITWOM        M29            146.685   25 mi at 300 deg    115.21   112.98   2.23
+ITWOM        M30            146.685   40 mi at 300 deg    166.47   161.76   4.71
+ITWOM        KK4DAS         446.0     30 ft               135.80   111.22  24.58
+ITWOM        Legion_Hall    446.0     6 ft                111.36   105.87   5.49
+ITWOM        M01            446.0     3 mi at 0 deg       114.67   110.13   4.54
+ITWOM        M02            446.0     8 mi at 0 deg       133.47   113.61  19.86
+ITWOM        M03            446.0     15 mi at 0 deg      123.12   113.47   9.65
+ITWOM        M04            446.0     25 mi at 0 deg      144.79   123.88  20.91
+ITWOM        M05            446.0     40 mi at 0 deg      145.98   124.53  21.45
+ITWOM        M06            446.0     3 mi at 60 deg      114.65    98.91  15.74
+ITWOM        M07            446.0     8 mi at 60 deg      129.66   114.11  15.55
+ITWOM        M08            446.0     15 mi at 60 deg     141.07   137.21   3.86
+ITWOM        M09            446.0     25 mi at 60 deg     141.53   126.50  15.03
+ITWOM        M10            446.0     40 mi at 60 deg     148.72   134.88  13.84
+ITWOM        M11            446.0     3 mi at 120 deg     118.99   101.12  17.87
+ITWOM        M12            446.0     8 mi at 120 deg     144.07   131.90  12.17
+ITWOM        M13            446.0     15 mi at 120 deg    135.49   114.17  21.32
+ITWOM        M14            446.0     25 mi at 120 deg    138.96   123.03  15.93
+ITWOM        M15            446.0     40 mi at 120 deg    154.13   144.68   9.45
+ITWOM        M16            446.0     3 mi at 180 deg     121.50   108.01  13.49
+ITWOM        M17            446.0     8 mi at 180 deg     142.91   130.27  12.64
+ITWOM        M18            446.0     15 mi at 180 deg    151.36   138.81  12.55
+ITWOM        M19            446.0     25 mi at 180 deg    159.84   139.28  20.56
+ITWOM        M20            446.0     40 mi at 180 deg    151.73   130.86  20.87
+ITWOM        M21            446.0     3 mi at 240 deg     126.17   122.08   4.09
+ITWOM        M22            446.0     8 mi at 240 deg     126.80   111.25  15.55
+ITWOM        M23            446.0     15 mi at 240 deg    131.06   132.39   1.33
+ITWOM        M24            446.0     25 mi at 240 deg    147.15   130.48  16.67
+ITWOM        M25            446.0     40 mi at 240 deg    123.94   123.93   0.01
+ITWOM        M26            446.0     3 mi at 300 deg     117.27   101.39  15.88
+ITWOM        M27            446.0     8 mi at 300 deg     129.66   109.11  20.55
+ITWOM        M28            446.0     15 mi at 300 deg    136.77   113.54  23.23
+ITWOM        M29            446.0     25 mi at 300 deg    124.73   126.35   1.62
+ITWOM        M30            446.0     40 mi at 300 deg    186.05   181.76   4.29
+Longley-Rice KK4DAS         146.685   30 ft               101.25   101.75   0.50
+Longley-Rice Legion_Hall    146.685   6 ft                101.29    99.44   1.85
+Longley-Rice M01            146.685   3 mi at 0 deg        89.30   106.16  16.86
+Longley-Rice M02            146.685   8 mi at 0 deg       118.17   112.23   5.94
+Longley-Rice M03            146.685   15 mi at 0 deg      121.03   122.06   1.03
+Longley-Rice M04            146.685   25 mi at 0 deg      130.12   127.10   3.02
+Longley-Rice M05            146.685   40 mi at 0 deg      157.52   151.62   5.90
+Longley-Rice M06            146.685   3 mi at 60 deg      101.01   100.59   0.42
+Longley-Rice M07            146.685   8 mi at 60 deg      101.28   111.97  10.69
+Longley-Rice M08            146.685   15 mi at 60 deg     135.09   140.73   5.64
+Longley-Rice M09            146.685   25 mi at 60 deg     152.07   144.67   7.40
+Longley-Rice M10            146.685   40 mi at 60 deg     169.47   157.36  12.11
+Longley-Rice M11            146.685   3 mi at 120 deg      89.25    89.25   0.00
+Longley-Rice M12            146.685   8 mi at 120 deg     119.75   119.62   0.13
+Longley-Rice M13            146.685   15 mi at 120 deg    104.17   103.79   0.38
+Longley-Rice M14            146.685   25 mi at 120 deg    152.98   143.54   9.44
+Longley-Rice M15            146.685   40 mi at 120 deg    179.37   188.79   9.42
+Longley-Rice M16            146.685   3 mi at 180 deg     101.57    99.69   1.88
+Longley-Rice M17            146.685   8 mi at 180 deg     117.05   119.47   2.42
+Longley-Rice M18            146.685   15 mi at 180 deg    157.99   151.20   6.79
+Longley-Rice M19            146.685   25 mi at 180 deg    153.23   148.58   4.65
+Longley-Rice M20            146.685   40 mi at 180 deg    153.66   152.58   1.08
+Longley-Rice M21            146.685   3 mi at 240 deg     102.17    99.71   2.46
+Longley-Rice M22            146.685   8 mi at 240 deg     116.22   111.21   5.01
+Longley-Rice M23            146.685   15 mi at 240 deg    130.10   138.45   8.35
+Longley-Rice M24            146.685   25 mi at 240 deg    144.66   147.20   2.54
+Longley-Rice M25            146.685   40 mi at 240 deg    157.06   155.32   1.74
+Longley-Rice M26            146.685   3 mi at 300 deg     100.50   100.39   0.11
+Longley-Rice M27            146.685   8 mi at 300 deg      99.49    99.03   0.46
+Longley-Rice M28            146.685   15 mi at 300 deg    120.96   121.01   0.05
+Longley-Rice M29            146.685   25 mi at 300 deg    170.12   157.34  12.78
+Longley-Rice M30            146.685   40 mi at 300 deg    176.55   177.43   0.88
+Longley-Rice KK4DAS         446.0     30 ft               113.92   114.27   0.35
+Longley-Rice Legion_Hall    446.0     6 ft                120.08   116.47   3.61
+Longley-Rice M01            446.0     3 mi at 0 deg        98.96   127.90  28.94
+Longley-Rice M02            446.0     8 mi at 0 deg       138.50   129.84   8.66
+Longley-Rice M03            446.0     15 mi at 0 deg      129.61   127.25   2.36
+Longley-Rice M04            446.0     25 mi at 0 deg      140.16   136.40   3.76
+Longley-Rice M05            446.0     40 mi at 0 deg      173.86   166.23   7.63
+Longley-Rice M06            446.0     3 mi at 60 deg      106.76   106.26   0.50
+Longley-Rice M07            446.0     8 mi at 60 deg      107.77   125.91  18.14
+Longley-Rice M08            446.0     15 mi at 60 deg     151.03   157.19   6.16
+Longley-Rice M09            446.0     25 mi at 60 deg     167.15   157.35   9.80
+Longley-Rice M10            446.0     40 mi at 60 deg     187.37   173.74  13.63
+Longley-Rice M11            446.0     3 mi at 120 deg      98.92    98.93   0.01
+Longley-Rice M12            446.0     8 mi at 120 deg     138.77   138.31   0.46
+Longley-Rice M13            446.0     15 mi at 120 deg    117.37   117.24   0.13
+Longley-Rice M14            446.0     25 mi at 120 deg    168.76   157.98  10.78
+Longley-Rice M15            446.0     40 mi at 120 deg    197.49   207.17   9.68
+Longley-Rice M16            446.0     3 mi at 180 deg     119.70   117.88   1.82
+Longley-Rice M17            446.0     8 mi at 180 deg     126.86   130.50   3.64
+Longley-Rice M18            446.0     15 mi at 180 deg    176.69   168.75   7.94
+Longley-Rice M19            446.0     25 mi at 180 deg    167.83   162.05   5.78
+Longley-Rice M20            446.0     40 mi at 180 deg    164.83   163.43   1.40
+Longley-Rice M21            446.0     3 mi at 240 deg     119.27   116.07   3.20
+Longley-Rice M22            446.0     8 mi at 240 deg     130.62   125.16   5.46
+Longley-Rice M23            446.0     15 mi at 240 deg    140.86   152.65  11.79
+Longley-Rice M24            446.0     25 mi at 240 deg    158.35   160.99   2.64
+Longley-Rice M25            446.0     40 mi at 240 deg    173.73   171.43   2.30
+Longley-Rice M26            446.0     3 mi at 300 deg     105.48   105.72   0.24
+Longley-Rice M27            446.0     8 mi at 300 deg     109.01   108.80   0.21
+Longley-Rice M28            446.0     15 mi at 300 deg    131.17   130.89   0.28
+Longley-Rice M29            446.0     25 mi at 300 deg    185.39   172.27  13.12
+Longley-Rice M30            446.0     40 mi at 300 deg    195.26   195.91   0.65
+
+Pairs: 128. Largest difference: 28.94 dB (M01 (3 mi at 0 deg), Longley-Rice, 446.0 MHz). Over the limit: 108.
+NOT RECIPROCAL within the limit. Owner decision G19 (2026-12-05): talk-in uses the loss from the repeater's own run, both ways (real paths are reciprocal; the models are not).

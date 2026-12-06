@@ -202,6 +202,22 @@ because SPLAT! itself would quietly misread them.</p>
   <dt><i>file</i>: none of its <i>n</i> obstacle(s) is in this job's area. SPLAT! reads longitudes as degrees WEST (77.2 for 77.2° W, not -77.2), so check the signs.</dt>
   <dd>An obstacles (.udt) file: one "latitude, longitude, height" per line, longitude in degrees west. See <a href="terrain.html#obstacles">Obstacles</a>.</dd>
 </dl>
+<p id="station-files">Station files (<code>.json</code>, from <span class="ui">Share…</span>; see
+<a href="radio-check.html#station-files">Station files</a>):</p>
+<dl class="msgs">
+  <dt><i>file</i> is not a SPLAT! for Windows stations file.</dt>
+  <dt><i>file</i> is not a SPLAT! for Windows stations file (<i>reason</i>).</dt>
+  <dd>The file isn't one the app wrote, or it was damaged on the way (an email program can do that).
+      Ask for it again, ideally zipped.</dd>
+  <dt><i>file</i> has no stations in it.</dt>
+  <dd>The file is a stations file, but empty. Ask for it again.</dd>
+  <dt><i>file</i> wasn't found.</dt>
+  <dd>The file was moved or deleted after you chose it. Choose it again.</dd>
+  <dt><i>file</i>, <i>station</i>: <i>reason</i></dt>
+  <dd>A station in the file has a value the app can't use, such as a radio setting out of range; the
+      reason (one of the messages on this page) says which. It wasn't imported. Ask whoever made the
+      file to fix it in their app and share it again.</dd>
+</dl>
 
 <h2 id="path">Path analysis</h2>
 <dl class="msgs">
@@ -315,6 +331,41 @@ because SPLAT! itself would quietly misread them.</p>
   <dd>Something stopped the run; the message above it says what.</dd>
   <dt>SPLAT! didn't write the map (exit code <i>n</i>). Its output is in <i>splat-log.txt</i>:</dt>
   <dd>SPLAT! ended without making the map. Its own words are in the log in the job folder.</dd>
+  <dt>Choose your radio for the both-ways map.</dt>
+  <dd>The both-ways map is for one radio: pick it under <span class="ui">Your radio</span>.</dd>
+  <dt>The both-ways map needs <i>repeater</i>'s repeater receiver numbers: set them in Analyze a path (Repeater receiver), or import the repeater's station file.</dt>
+  <dd>Talk-in needs the repeater's receiver: see <a href="radio-check.html#setup">What it needs</a>.</dd>
+  <dt>Your radio: <i>reason</i></dt>
+  <dt>Repeater receiver: <i>reason</i></dt>
+  <dd>One of the radio's or the receiver's values can't be used; the reason is one of the messages
+      under <a href="#radio-check">Will my radio work?</a> below.</dd>
+</dl>
+
+<h2 id="radio-check">Will my radio work?</h2>
+<p>These are about the <span class="ui">Your radio</span> and <span class="ui">Repeater
+receiver</span> values in <span class="ui">Analyze a path</span> (see
+<a href="radio-check.html">Will my radio work?</a>). Type numbers with a dot for decimals.</p>
+<dl class="msgs">
+  <dt>Give the radio a name, such as "Handheld".</dt>
+  <dt>The radio's name can have at most 40 characters.</dt>
+  <dd>The name is how you pick the radio next time; it's saved with the receiving station.</dd>
+  <dt>Enter the radio's transmit power in watts (more than 0, at most 2000).</dt>
+  <dt>Enter the antenna gain in dBi, between -30 and 30 (a handheld's stock antenna is about -5).</dt>
+  <dt>Enter the feed-line loss in dB, from 0 to 30.</dt>
+  <dt>Enter the receiver's sensitivity in µV (12 dB SINAD), more than 0; 0.2 is typical.</dt>
+  <dt>Enter the antenna height above ground in feet (more than 0), or leave it empty for the station's height.</dt>
+  <dd>The value is missing or out of range. The radio's spec sheet gives the power and the
+      sensitivity; see <a href="radio-check.html#setup">What it needs</a> for typical antenna gains.</dd>
+  <dt>Enter the repeater receiver's sensitivity in µV (12 dB SINAD), more than 0; 0.2 is typical.</dt>
+  <dt>Enter the repeater antenna's gain in dBi, between -10 and 30 (dBd + 2.15).</dt>
+  <dt>Enter the repeater's feed-line and duplexer loss in dB, from 0 to 30.</dt>
+  <dt>Enter the site noise allowance in dB, from 0 to 40 (0 unless the site is known to be noisy).</dt>
+  <dd>The repeater's trustee can give these. An antenna gain in dBd is 2.15 dB less than in dBi: add
+      2.15.</dd>
+  <dt>Enter the frequency first: coax loss depends on it.</dt>
+  <dt>Enter the coax length in feet (more than 0).</dt>
+  <dd>For <span class="ui">Work out the coax loss</span>: the repeater's frequency (in the radio
+      settings) and the cable's length are both needed.</dd>
 </dl>
 
 <h2 id="terrain">Terrain</h2>

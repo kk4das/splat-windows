@@ -65,6 +65,31 @@ public sealed class ColourKey
         ? $"no color: more than {Bands[^1].Level} dB of path loss"
         : $"no color: below {Bands[^1].Level} {Unit}, the lowest level in the key";
 
+    /// <summary>
+    /// Stage G9: the lowest value a pixel of this color can stand for, on a signal or power map (the
+    /// bottom of its band, or the blended value with smooth colors), so a radio check from it is never
+    /// better than the map. Null for a loss map, for no color, and for a color that isn't a value.
+    /// </summary>
+    public double? Lowest(byte r, byte g, byte b, bool smooth)
+    {
+        if (Kind == Kinds.Loss || (r == g && g == b) || (r == 0 && g == 0 && b == 170)) return null;
+        for (int z = 0; z < Bands.Count; z++)
+            if (Bands[z].R == r && Bands[z].G == g && Bands[z].B == b) return Bands[z].Level;
+        if (!smooth) return null;
+        for (int z = 1; z < Bands.Count; z++)
+        {
+            var lo = Bands[z]; var hi = Bands[z - 1];
+            var ch = new (int C, int C0, int C1)[] { (r, lo.R, hi.R), (g, lo.G, hi.G), (b, lo.B, hi.B) };
+            var best = ch.MaxBy(x => Math.Abs(x.C1 - x.C0));
+            if (best.C1 == best.C0) continue;
+            double tt = (best.C - best.C0) / (double)(best.C1 - best.C0);
+            if (tt < -0.01 || tt > 1.01) continue;
+            if (ch.All(x => Math.Abs(x.C - (x.C0 + tt * (x.C1 - x.C0))) <= 1.5))
+                return lo.Level + Math.Clamp(tt, 0, 1) * (hi.Level - lo.Level) - 1;   // SPLAT! rounds the blend up: allow a step
+        }
+        return null;
+    }
+
     /// <summary>What a pixel of this color means on the map. Null when the color isn't one SPLAT! paints for a value.</summary>
     public string? Describe(byte r, byte g, byte b, bool smooth)
     {

@@ -59,7 +59,7 @@ public partial class MainWindow
 
     void StationList_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        EditButton.IsEnabled = DeleteButton.IsEnabled = ExportButton.IsEnabled = Selected != null;
+        EditButton.IsEnabled = DeleteButton.IsEnabled = ExportButton.IsEnabled = ShareButton.IsEnabled = Selected != null;
         if (Selected is { } s && _pageReady)
             _ = Web.CoreWebView2.ExecuteScriptAsync($"window.splat.focusStation({Num(s.Lat)}, {Num(s.Lon)})");
     }
@@ -322,6 +322,7 @@ public partial class MainWindow
             Source = FinalSource(), Updated = DateTime.Now,
             Radio = _editing?.Radio,   // the transmitter settings from path analysis are kept
             Pattern = _editPattern,
+            Radios = _editing?.Radios, Receive = _editing?.Receive,   // and G9's radios and repeater receive side
         };
         if (candidate.Problem(_library.Stations.Where(x => !ReferenceEquals(x, _editing))) is { } problem)
         { EditorError.Text = problem; return; }
@@ -372,8 +373,8 @@ public partial class MainWindow
         if (_library == null || !CanSwitch()) return;
         var dlg = new OpenFileDialog
         {
-            Title = "Import SPLAT! site files",
-            Filter = "SPLAT! site files (*.qth)|*.qth|All files (*.*)|*.*",
+            Title = "Import stations",
+            Filter = "Station files (*.json, *.qth)|*.json;*.qth|SPLAT! for Windows station files (*.json)|*.json|SPLAT! site files (*.qth)|*.qth|All files (*.*)|*.*",
             Multiselect = true,
         };
         if (dlg.ShowDialog(this) != true) return;
@@ -383,6 +384,36 @@ public partial class MainWindow
         foreach (string f in dlg.FileNames)
         {
             string file = Path.GetFileName(f);
+            if (string.Equals(Path.GetExtension(f), ".json", StringComparison.OrdinalIgnoreCase))
+            {
+                // Stage G9 (G15): a station file brings everything with it: position, height, radio
+                // settings, antenna pattern, the repeater's receiver and saved radios.
+                List<Station> inFile;
+                try { inFile = StationLibrary.ReadStationFile(f); }
+                catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException) { problems.Add($"{file}: {ex.Message}"); continue; }
+                bool stop = false;
+                foreach (var st in inFile)
+                {
+                    var existing = _library.Find(st.Name);
+                    if (existing != null)
+                    {
+                        var answer = MessageBox.Show(this, $"There is already a station called {existing.Name}. Replace it with the one in {file}? " +
+                            "Its position, height and settings come from the file; radios you saved with it are kept.",
+                            "SPLAT! for Windows", MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.No);
+                        if (answer == MessageBoxResult.Cancel) { stop = true; break; }
+                        if (answer != MessageBoxResult.Yes) continue;
+                    }
+                    StationLibrary.Merge(st, existing);
+                    st.Source = "Imported from " + file;
+                    st.Updated = DateTime.Now;
+                    if (st.FileProblem(_library.Stations.Where(o => !ReferenceEquals(o, existing))) is { } fp) { problems.Add($"{file}, {st.Name}: {fp}"); continue; }
+                    if (existing != null) _library.Stations.Remove(existing);
+                    _library.Stations.Add(st);
+                    added.Add(st);
+                }
+                if (stop) break;
+                continue;
+            }
             try
             {
                 var st = Station.FromQth(QthFile.Parse(File.ReadAllText(f)), "Imported from " + file);
@@ -395,6 +426,8 @@ public partial class MainWindow
                     _library.Stations.Remove(existing);
                     st.Radio = existing.Radio;
                     st.Pattern = existing.Pattern;
+                    st.Radios = existing.Radios;
+                    st.Receive = existing.Receive;
                 }
                 // So do .az/.el antenna pattern files of the same name.
                 if (File.Exists(Path.ChangeExtension(f, ".az")))
@@ -432,7 +465,8 @@ public partial class MainWindow
         }
         RefreshList(added.LastOrDefault());
         string summary = added.Count == 0 ? "No stations imported."
-            : $"Imported {string.Join(", ", added.Select(s => $"{s.Name} ({s.HeightText})"))}. A .qth height is in feet unless the file says meters; check them.";
+            : $"Imported {string.Join(", ", added.Select(s => $"{s.Name} ({s.HeightText})"))}." +
+              (dlg.FileNames.Any(n => !n.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) ? " A .qth height is in feet unless the file says meters; check them." : "");
         Status.Text = summary;
         if (problems.Count > 0)
             MessageBox.Show(this, summary + "\n\nNot imported:\n" + string.Join("\n", problems), "SPLAT! for Windows",
@@ -453,6 +487,33 @@ public partial class MainWindow
         {
             File.WriteAllText(dlg.FileName, QthFile.Format(s.ToQth()));
             Status.Text = $"Wrote {dlg.FileName} (longitude written west-positive, as SPLAT! expects).";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Status.Text = $"Couldn't write {dlg.FileName}: {ex.Message}";
+        }
+    }
+
+    void Share_Click(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } s) return;
+        var dlg = new SaveFileDialog
+        {
+            Title = $"Save {s.Name} as a station file",
+            Filter = "SPLAT! for Windows station files (*.json)|*.json",
+            FileName = Path.ChangeExtension(StationLibrary.QthFileName(s.Name), ".json"),
+        };
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            File.WriteAllText(dlg.FileName, StationLibrary.StationFileText(s));
+            var with = new List<string>();
+            if (s.Radio != null) with.Add("radio settings");
+            if (s.Pattern != null) with.Add("antenna pattern");
+            if (s.Receive != null) with.Add("repeater receiver");
+            if (s.Radios is { Count: > 0 } rs) with.Add(rs.Count == 1 ? "1 radio" : $"{rs.Count} radios");
+            Status.Text = $"Wrote {dlg.FileName}" + (with.Count > 0 ? $", with its {string.Join(", ", with)}" : "") +
+                          ". Others can add it with Import.";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

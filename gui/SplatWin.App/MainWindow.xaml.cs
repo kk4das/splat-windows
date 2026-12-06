@@ -138,10 +138,20 @@ public partial class MainWindow : Window
             case "probe":   // a click on the map while a coverage map is shown
                 {
                     double lat = doc.RootElement.GetProperty("lat").GetDouble(), lon = doc.RootElement.GetProperty("lon").GetDouble();
-                    string? what = _map?.Probe(lat, lon);
-                    string text = what == null
-                        ? (_map == null ? "" : "Outside the coverage map, or its color key isn't known.")
-                        : $"{what} (read from the map's color, so approximate)";
+                    string text;
+                    try
+                    {
+                        string? what = _map?.Probe(lat, lon);
+                        text = what == null
+                            ? (_map == null ? "" : "Outside the coverage map, or its color key isn't known.")
+                            : _map?.BothWays != null ? $"{what} (read from the map's color)"
+                            : $"{what} (read from the map's color, so approximate)";
+                        if (what != null && RadioReadout(lat, lon) is { } mine) text += " " + mine;
+                    }
+                    catch (Exception ex)   // WebView2 would drop it silently: say so instead
+                    {
+                        text = "The map couldn't be read at this point: " + ex.Message;
+                    }
                     if (text.Length == 0) break;
                     _ = Web.CoreWebView2.ExecuteScriptAsync($"window.splat.showProbe({lat.ToString(System.Globalization.CultureInfo.InvariantCulture)}, " +
                         $"{lon.ToString(System.Globalization.CultureInfo.InvariantCulture)}, {JsonSerializer.Serialize(text)})");

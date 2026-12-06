@@ -485,7 +485,9 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
     path loss + 8.15 dBi - 3.7 dB (feed line and duplexer).
   - **Planned 2026-12-05** (owner: "Plan 1.0") as **stage G9** in `reference/gui-plan.md`. Decisions
     G13-G17 taken as recommended the same day (four verdict levels; the radio presets; a K4HTA
-    station file; 0 dB site noise allowance; the both-ways map in 1.0). Waits on "start G9".
+    station file; 0 dB site noise allowance; the both-ways map in 1.0). Started 2026-12-05 ("Yes, start
+    G9"); decision G19 the same day (talk-in uses the path loss of the repeater's run: SPLAT!'s models
+    aren't reciprocal). Built and checked; waits on the owner's G9 review (`reports/stageG9-radio-check.md`).
 
 **Engine (upstream SPLAT!)**
 - Other places that use the same arc-for-chord shortcut as FIX F1: ElevationAngle2,
@@ -505,6 +507,15 @@ Add the project folder to the Nightly Backup job (owner action, or Code with app
 `data\` can be re-downloaded and needn't be backed up if space matters.
 
 ## Change log
+- **2026-12-05 — Stage G9 built: "Will my radio work?"** (owner: "Yes, start G9"; G19: talk-in uses
+  the repeater's run). Talk-out and talk-in in the path summary with the arithmetic shown; the
+  repeater's receiver saved with it; member radios (presets, coax helper, indoors) saved with the
+  receiving station; the both-ways coverage map (SPLAT!'s -dbm map painted through an app-written
+  .dcf, never shown better than it is); radio terms in the click readout; station files (Share…,
+  Import…) and `Stations\K4HTA.json` in the package; help page radio-check.html. Unit tests 379/379;
+  window tests path 57/57, coverage 58/58 (two real-mouse checks skipped: another window was on top),
+  stations 36/36, help 30/30; both GUI equivalence gates EQUIVALENT. No release build yet
+  (G18). Report: `reports/stageG9-radio-check.md`.
 - **2026-11-30 — Club e-mail for 0.9.2 sent** by the owner, after checking its steps on the owner's PC
   as a new member ("email instructions are clear and easy to follow"). The map couldn't be checked in
   Windows Sandbox (see Backlog, Test setup).

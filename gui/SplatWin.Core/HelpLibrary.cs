@@ -170,6 +170,9 @@ public static class HelpTopics
     public const string PathSummary = "path-analysis.html#summary";
     public const string Coverage = "coverage-maps.html";
     public const string ColourKey = "coverage-maps.html#color-key";
+    public const string RadioCheck = "radio-check.html";
+    public const string BothWaysMap = "radio-check.html#both-ways-map";
+    public const string StationFiles = "radio-check.html#station-files";
     public const string Terrain = "terrain.html";
     public const string Obstacles = "terrain.html#obstacles";
     public const string GoogleEarth = "google-earth.html";

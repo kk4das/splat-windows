@@ -18,12 +18,18 @@ transmitter, what to show, the radius and the receiver antenna height, and click
 <ul>
   <li><span class="ui">Signal strength (dBµV/m)</span>: the field strength a receiver would find, from
       the transmitter's ERP. The usual choice.</li>
-  <li><span class="ui">Received power (dBm)</span>: the power a receiving antenna (a dipole) would
-      deliver. Easiest to compare with a radio's sensitivity.</li>
+  <li><span class="ui">Received power (dBm)</span>: the power an ideal receiving antenna (0 dBi) would
+      deliver. Easiest to compare with a radio's sensitivity: add your antenna's gain in dBi and take
+      off your feed-line loss.</li>
   <li><span class="ui">Path loss (dB)</span>: the loss between the antennas; the ERP isn't used.</li>
   <li><span class="ui">Line of sight</span>: where a receiver antenna at that height can see the
       transmitter's antenna, in green. No radio settings needed.</li>
+  <li><span class="ui">Will my radio work? (both ways)</span>: for a repeater, where your radio should
+      hear it and get into it, painted by verdict. See
+      <a href="radio-check.html#both-ways-map">The both-ways map</a>.</li>
 </ul>
+<p>With signal strength, received power and the both-ways map, <span class="ui">Your radio</span>
+chooses a radio; see <a href="radio-check.html#readout">Reading other maps with your radio</a>.</p>
 <p>The <b>radius</b> is in miles (kilometers with metric). SPLAT! can map about 155 miles around a
 station at mid-latitudes with standard terrain, 66 miles with high-definition terrain; the app says
 the limit if you ask for more. The <b>receiver antenna</b> height is above the ground everywhere on the
@@ -65,6 +71,9 @@ the edges you may hear the repeater but not reach it ("talk-in").</div>
 file, so the answer is a band, not SPLAT!'s exact number; the popup says so. With
 <span class="ui">Smooth color bands</span> it gives an estimate ("about 63 dBµV/m"). On a site marker
 or a label it says so.</p>
+<p>With <span class="ui">Your radio</span> chosen, it also says whether that radio would work there,
+both ways. On a both-ways map it gives the verdict. See <a href="radio-check.html">Will my radio
+work?</a></p>
 
 <h2 id="shading">Terrain shading and opacity</h2>
 <p>Normally SPLAT! paints the areas without a colored band in gray shades of the terrain (lighter is

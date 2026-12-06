@@ -40,6 +40,10 @@ repository** unless you want to change the code.
   receiver's antenna you see the hill that hides the transmitter. Its numbers are SPLAT!'s own,
   checked against SPLAT!'s files. The path's Google Earth file gets the line of sight at its true
   height and a view from each antenna.
+- **Will my radio work?** For a repeater, whether your own handheld, mobile or base station will
+  hear it and get into it, both ways, in plain words, with the arithmetic shown step by step. A
+  coverage map can be painted by that verdict. A repeater, with its receiver's numbers, can be shared
+  as one station file for others to import.
 - **Terrain is downloaded automatically** the first time an area is used (free public sources, no
   login). After that, areas already downloaded work offline.
 - **Help built in:** press F1. A first-run setup and a Getting started guide take you to your first

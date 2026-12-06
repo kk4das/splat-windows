@@ -190,6 +190,39 @@ try {
     Check ($again -eq (Golden 'P01\K4HTA-to-KK4DAS.txt')) 'run-again.cmd from the command line gives the same report'
     Check (Test-Path (Join-Path $copy 'graph-height\fresnel.gp')) 'run-again.cmd also makes the graph data'
 
+    # 5b. G9, will my radio work: K4HTA's receiver (the trustee's numbers) and a handheld at KK4DAS's
+    # own 30 ft, so SPLAT!'s run is still P01's. Margins worked by hand in G9Tests (51.11 out, 40.73 in).
+    Check ((Text 'SumVerdict') -eq '' -or (Hidden 'SumLinkBox')) 'G9: no radio chosen, no verdict box' (Text 'SumVerdict')
+    (ById 'RepBox').GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand(); Start-Sleep -Milliseconds 300
+    (ById 'RepOnBox').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep -Milliseconds 200
+    SetText 'RepSensBox' '0.2'; SetText 'RepGainBox' '8.15'; SetText 'RepLossBox' '3.7'; SetText 'RepNoiseBox' '0'
+    Choose 'MyRadioBox' 'New: handheld'
+    Check ((Value 'MyNameBox') -eq 'Handheld' -and (Value 'MyPowerBox') -eq '5' -and (Value 'MyGainBox') -eq '-5' -and (Value 'MyHeightBox') -eq '6') 'G9: the handheld preset (5 W, -5 dBi, 6 ft)' "$(Value 'MyPowerBox') W, $(Value 'MyGainBox') dBi, $(Value 'MyHeightBox') ft"
+    SetText 'MyHeightBox' ''
+    Analyze
+    Wait-Analyzed
+    Check ((Norm (ReportText)) -eq (Golden 'P01\K4HTA-to-KK4DAS.txt')) 'G9: with the station''s own height the run is still P01'
+    Check ((Text 'SumVerdict') -eq 'With your Handheld: Solid both ways.') 'G9: verdict' (Text 'SumVerdict')
+    $ll = Text 'SumLinkLines'
+    Check ($ll -like '*Talk-out: K4HTA at your Handheld: -69.9 dBm, 51.1 dB more than it needs. Solid.*' -and $ll -like '*Talk-in: your Handheld at K4HTA: -80.2 dBm, 40.7 dB more than it needs. Solid.*') 'G9: talk-out and talk-in lines' $ll
+    (ById 'SumHowBox').GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand(); Start-Sleep -Milliseconds 300
+    $how = Text 'SumHow'
+    Check ($how -like '*path loss*-116.7 dB*' -and $how -notlike '*+-*' -and $how -like '*SPLAT!''s run from the repeater*') 'G9: the arithmetic uses SPLAT!''s path loss from the repeater''s run' $how
+    $k = (Get-Content $lib -Raw | ConvertFrom-Json).Stations
+    $kr = ($k | Where-Object Name -eq 'K4HTA').Receive
+    $kh = ($k | Where-Object Name -eq 'KK4DAS').Radios
+    Check ($kr.AntennaGainDbi -eq 8.15 -and $kr.FeedLossDb -eq 3.7 -and $kr.SensitivityUv -eq 0.2) 'G9: the receiver is saved with K4HTA' ($kr | ConvertTo-Json -Compress)
+    Check (@($kh).Count -eq 1 -and $kh[0].Name -eq 'Handheld' -and $null -eq $kh[0].HeightFeet) 'G9: the handheld is saved with KK4DAS' ($kh | ConvertTo-Json -Compress)
+    Check ((Selected 'MyRadioBox') -eq 'Handheld (saved with KK4DAS)') 'G9: and chosen again by name' (Selected 'MyRadioBox')
+    # Indoors: 10 dB each way, so 41.1 and 30.7.
+    (ById 'MyIndoorsBox').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep -Milliseconds 200
+    Analyze
+    Wait-Analyzed
+    $ll = Text 'SumLinkLines'
+    Check ($ll -like '*41.1 dB more than it needs*' -and $ll -like '*30.7 dB more than it needs*' -and $ll -like '*Indoors*') 'G9: indoors costs 10 dB each way' $ll
+    (ById 'MyIndoorsBox').GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle(); Start-Sleep -Milliseconds 200
+    Choose 'MyRadioBox' "None: SPLAT!'s numbers only"
+
     # 6. P02 settings: Longley-Rice and 50 W, compared with the Linux golden P02 report.
     (ById 'MoreBox').GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
     Choose 'ModelBox' 'Longley-Rice ITM (-olditm)'
@@ -248,7 +281,7 @@ try {
     Start-Sleep -Milliseconds 400
     Check ((Hidden 'PathPanel') -and -not (Hidden 'StationList')) 'Back to stations returns to the stations list'
     Check (Hidden 'ResultTabs') 'results hidden'
-    Check ((JobCount) -eq 4) 'four job folders, one per analysis' "$(JobCount)"
+    Check ((JobCount) -eq 6) 'six job folders, one per analysis' "$(JobCount)"
 }
 finally {
     if ($script:proc -and -not $script:proc.HasExited) { $null = $script:proc.CloseMainWindow(); if (-not $script:proc.WaitForExit(5000)) { $script:proc.Kill() } }

@@ -172,7 +172,7 @@ try {
 
     # 4. Import .qth files: two new, and K4HTA which exists (answer No: keep ours).
     Click (ById $script:win 'ImportButton')
-    $dlg = Dialog 'Import SPLAT! site files'
+    $dlg = Dialog 'Import stations'
     Check ($null -ne $dlg) 'import dialog opens'
     FileName $dlg $Inputs; Start-Sleep -Milliseconds 800
     FileName $dlg '"kk4das.qth" "legion.qth" "k4hta.qth"'
@@ -213,6 +213,26 @@ try {
     $want = "K4HTA`r`n38.924217`r`n77.205792`r`n73.15 meters`r`n"
     $got = if (Test-Path $qth) { [IO.File]::ReadAllText($qth) } else { '' }
     Check ($got -ceq $want) 'exported .qth is what SPLAT! expects' ($got -replace "`r`n", ' | ')
+
+    # 7b. G9 (G15): Share K4HTA as a station file, then import the club's K4HTA file over it (Yes).
+    Click (ById $script:win 'ShareButton')
+    $dlg = Dialog 'Save K4HTA as a station file'
+    $sj = Join-Path $Work 'K4HTA-shared.json'
+    FileName $dlg $sj
+    $null = Wait-For { Test-Path $sj }
+    $sh = if (Test-Path $sj) { (Get-Content $sj -Raw | ConvertFrom-Json) } else { $null }
+    Check ($sh.Format -eq 'SPLATforWindows.stations' -and @($sh.Stations).Count -eq 1 -and $sh.Stations[0].Name -eq 'K4HTA' -and $sh.Stations[0].HeightUnit -eq 'Meters') 'G9: Share writes K4HTA as a station file' ((Text 'Status'))
+    Check ((Text 'Status') -like '*Others can add it with Import.') 'G9: and says how it''s used' (Text 'Status')
+    Click (ById $script:win 'ImportButton')
+    $dlg = Dialog 'Import stations'
+    FileName $dlg (Join-Path $PSScriptRoot '..\packaging\stations\K4HTA.json')
+    $mb = Dialog 'SPLAT! for Windows'
+    Check ($null -ne $mb) 'G9: asks before replacing K4HTA from the club file'
+    ClickNative (Native $mb '6' 'Button')   # Yes
+    $null = Wait-For { (Text 'Status') -like 'Imported*' }
+    Check ((Text 'Status') -eq 'Imported K4HTA (240 ft).') 'G9: the club file imported (no .qth warning)' (Text 'Status')
+    $k = Library | Where-Object Name -eq 'K4HTA'
+    Check ($k.HeightUnit -eq 'Feet' -and $k.AntennaHeight -eq 240 -and $k.Radio.ErpWatts -eq 93 -and $k.Receive.AntennaGainDbi -eq 8.15 -and $k.Source -eq 'Imported from K4HTA.json' -and (Library).Count -eq 5) 'G9: K4HTA now has the club''s settings and receiver' ($k | ConvertTo-Json -Compress -Depth 4)
 
     # 8. Delete (answer Yes), with the previous list kept as .bak.
     SelectItem (ByName (ById $script:win 'StationList') 'Legion_Hall')

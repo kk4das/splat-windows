@@ -42,11 +42,14 @@ foreach ($f in 'Add Start menu shortcut.cmd', 'Remove Start menu shortcut.cmd') 
 $docs = New-Item -ItemType Directory (Join-Path $stage 'docs\SPLAT')
 Copy-Item (Join-Path $root 'src\docs\english\text\splat.txt') $docs
 Copy-Item (Join-Path $root 'src\docs\english\pdf\splat.pdf') $docs
+# Stage G9 (G15): the club repeater's station file, for members to add with Import.
+$stations = New-Item -ItemType Directory (Join-Path $stage 'Stations')
+Copy-Item (Join-Path $root 'packaging\stations\*.json') $stations
 
 # 3. Check before zipping.
 $problems = @()
 foreach ($f in 'SplatForWindows.exe', 'hostfxr.dll', 'README.txt', 'LICENSE.txt', 'engine\splat.exe', 'engine\splat-hd.exe', 'engine\srtm2sdf.exe',
-               'engine\srtm2sdf-hd.exe', 'engine\COPYING', 'web\index.html', 'help\index.html', 'help\troubleshooting.html', 'docs\SPLAT\splat.pdf') {
+               'engine\srtm2sdf-hd.exe', 'engine\COPYING', 'web\index.html', 'help\index.html', 'help\troubleshooting.html', 'docs\SPLAT\splat.pdf', 'Stations\K4HTA.json') {
     if (-not (Test-Path (Join-Path $stage $f))) { $problems += "missing $f" }
 }
 if (@(Get-ChildItem (Join-Path $stage 'help') -Filter *.html).Count -lt 13) { $problems += 'help pages missing' }

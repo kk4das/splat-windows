@@ -18,6 +18,10 @@ public sealed class Station
     public RadioSettings? Radio { get; set; }
     /// <summary>The antenna's radiation pattern (SPLAT!'s .az/.el files), used when this station transmits; null for none (omnidirectional).</summary>
     public AntennaPattern? Pattern { get; set; }
+    /// <summary>Stage G9: the radios used at this station (handheld, mobile, base), for talk-in and talk-out; null for none.</summary>
+    public List<MemberRadio>? Radios { get; set; }
+    /// <summary>Stage G9: a repeater's receive side, for talk-in; null when this station isn't one (or its numbers aren't known).</summary>
+    public RepeaterReceive? Receive { get; set; }
 
     [JsonIgnore] public double HeightFeet => QthFile.ToFeet(AntennaHeight, HeightUnit);
     [JsonIgnore] public string Grid => Maidenhead.FromLatLon(Lat, Lon, 8);
@@ -48,6 +52,17 @@ public sealed class Station
         if (!(Lat >= -90 && Lat <= 90) || !(Lon >= -180 && Lon <= 180)) return "Place the station on the map first.";
         if (!(AntennaHeight > 0) || double.IsInfinity(AntennaHeight)) return "Enter the antenna height above ground (more than 0).";
         if (HeightFeet > 10000) return "That antenna height is over 10,000 ft. Check the number and the ft/m choice.";
+        return null;
+    }
+
+    /// <summary>Problem() plus the settings a station file brings (stage G9), which nothing else has checked.</summary>
+    public string? FileProblem(IEnumerable<Station> others)
+    {
+        if (Problem(others) is { } p) return p;
+        if (Radio?.Problem() is { } rp) return "Radio settings: " + rp;
+        if (Receive?.Problem() is { } rr) return "Repeater receiver: " + rr;
+        foreach (var r in Radios ?? new())
+            if (r.Problem() is { } mp) return $"Radio {r.Name}: {mp}";
         return null;
     }
 }
@@ -112,6 +127,46 @@ public sealed class StationLibrary
         }
         if (File.Exists(FilePath)) File.Replace(part, FilePath, FilePath + ".bak");
         else File.Move(part, FilePath);
+    }
+
+    /// <summary>
+    /// Stage G9 (decision G15): a station file to share, such as the club's repeater: the stations-file
+    /// format holding one station, with its radio settings, antenna pattern, repeater receiver and radios.
+    /// </summary>
+    public static string StationFileText(Station s) =>
+        JsonSerializer.Serialize(new FileModel { Stations = { s } }, Json);
+
+    /// <summary>The stations in a station file (or a whole stations file). Throws InvalidDataException if it isn't one.</summary>
+    public static List<Station> ReadStationFile(string path)
+    {
+        if (!File.Exists(path)) throw new InvalidDataException($"{Path.GetFileName(path)} wasn't found.");
+        // Load() accepts a file with no "Format" (the model's default); a file to import must say what it is.
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("Format", out var f) ||
+                f.ValueKind != JsonValueKind.String || f.GetString() != FormatName)
+                throw new InvalidDataException($"{Path.GetFileName(path)} is not a SPLAT! for Windows stations file.");
+        }
+        catch (JsonException ex) { throw new InvalidDataException($"{Path.GetFileName(path)} is not a SPLAT! for Windows stations file ({ex.Message}).", ex); }
+        var lib = Load(path);
+        if (lib.Stations.Count == 0) throw new InvalidDataException($"{Path.GetFileName(path)} has no stations in it.");
+        return lib.Stations;
+    }
+
+    /// <summary>
+    /// Brings a station from a file into one already here of the same name: the file's position, height
+    /// and settings, keeping radios saved here that the file doesn't have.
+    /// </summary>
+    public static Station Merge(Station fromFile, Station? existing)
+    {
+        if (existing?.Radios is { Count: > 0 } mine)
+        {
+            var radios = fromFile.Radios?.ToList() ?? new();
+            radios.AddRange(mine.Where(r => !radios.Any(f => string.Equals(f.Name.Trim(), r.Name.Trim(), StringComparison.OrdinalIgnoreCase))));
+            fromFile.Radios = radios;
+        }
+        return fromFile;
     }
 
     public Station? Find(string name) =>
