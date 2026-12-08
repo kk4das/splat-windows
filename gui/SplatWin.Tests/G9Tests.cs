@@ -444,7 +444,7 @@ public class StationFileTests
     [Fact]
     public void The_club_K4HTA_file_has_the_trustees_numbers()
     {
-        var k = Assert.Single(StationLibrary.ReadStationFile(Path.Combine(Repo.Root, "packaging", "stations", "K4HTA.json")));
+        var k = Assert.Single(StationLibrary.ReadStationFile(Path.Combine(Repo.Root, "tests", "stations", "K4HTA.json")));
         Assert.Null(k.FileProblem(Array.Empty<Station>()));
         // The owner's pin on the building outline (2026-12-06), not the test cases' position (about 80 m away).
         Assert.Equal((38.923485, -77.205961, 240.0), (k.Lat, k.Lon, k.AntennaHeight));

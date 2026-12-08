@@ -7,7 +7,7 @@ around it (coverage maps). It runs SPLAT!, the RF signal propagation, loss and
 terrain analysis tool by John A. Magliacane, KD2BD, and shows its answers on a
 map, with files for Google Earth.
 
-Questions, problems and ideas: tell KK4DAS, or open an issue at
+Questions, problems and ideas: open an issue at
 https://github.com/kk4das/splat-windows/issues
 
 
@@ -94,5 +94,5 @@ The complete source code, for SPLAT! as built here and for the app, is at:
 Credits: SPLAT! by John A. Magliacane, KD2BD, and its contributors; the ITWOM
 propagation model by Sid Shumate; map display by Leaflet (BSD license); map
 data (c) OpenStreetMap contributors and OpenTopoMap (CC-BY-SA); terrain from
-SRTM data via viewfinderpanoramas.org and the AWS open terrain tiles. Help >
-About has the full list.
+SRTM data via viewfinderpanoramas.org and the AWS open terrain tiles. Windows
+port and app by KK4DAS. Help > About has the full list.

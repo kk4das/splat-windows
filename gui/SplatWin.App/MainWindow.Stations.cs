@@ -121,8 +121,8 @@ public partial class MainWindow
         MethodHint.Text = CurrentMethod switch
         {
             Method.CallSign => App.QrzSaved() is { } q
-                ? $"A call sign from anywhere, such as KK4DAS. Looked up on QRZ.com (signed in as {q.User})."
-                : "A US call sign, such as KK4DAS. Looked up on callook.info (free FCC license data). Sign in to QRZ.com (top right) for calls worldwide.",
+                ? $"A call sign from anywhere. Looked up on QRZ.com (signed in as {q.User})."
+                : "A US call sign. Looked up on callook.info (free FCC license data). Sign in to QRZ.com (top right) for calls worldwide.",
             Method.Address => "The street address of the antenna site, such as 225 Main St, Newington, CT. Not a PO box. Searched on the US Census geocoder and OpenStreetMap (both free).",
             Method.Grid => "A Maidenhead grid square of 4 to 10 characters, such as FM18jw. The square is drawn on the map.",
             Method.Coordinates => "Decimal degrees as Google Maps shows them (38.9242, -77.2058), or degrees-minutes-seconds (38°55'27\"N 77°12'21\"W).",

@@ -24,8 +24,7 @@ README.txt in the zip covers the rest, including the "Windows protected your PC"
 isn't code-signed) and how to remove the app. **You don't need to build anything from this
 repository** unless you want to change the code.
 
-> Questions, problems and ideas: tell KK4DAS, or
-> [open an issue](https://github.com/kk4das/splat-windows/issues).
+> Questions, problems and ideas: [open an issue](https://github.com/kk4das/splat-windows/issues).
 
 ## What it does
 
@@ -102,12 +101,11 @@ an area with no SDF file is treated as sea level.
 **Sites.** One `.qth` file per site: name, latitude, longitude, antenna height. **Longitude is
 WEST-positive** (`-77.205793` from Google Maps is written `77.205793`), and **height is in feet**
 unless you write `meters` after it. Path loss and coverage also need a `.lrp` file with the same name
-as the transmitter (frequency, polarization, ERP and ground values; see
-[`tests/cases/inputs/k4hta.lrp`](tests/cases/inputs/k4hta.lrp) and the manual). Avoid `_` in site
+as the transmitter (frequency, polarization, ERP and ground values; see the manual). Avoid `_` in site
 names: gnuplot shows it as a subscript in graph titles.
 
 ```
-K4HTA
+Repeater
 38.924216
 77.205793
 240.0
@@ -117,9 +115,9 @@ K4HTA
 
 | What | Command | Output |
 |---|---|---|
-| Path report between two sites | `splat -t k4hta -r kk4das -d <terrain>` | `K4HTA-to-KK4DAS.txt` |
+| Path report between two sites | `splat -t repeater -r home -d <terrain>` | `Repeater-to-Home.txt` |
 | + terrain profile and path-loss graphs | add `-p profile.png -l loss.png` | PNG graphs (needs gnuplot) |
-| Coverage map (signal strength, 30 mi) | `splat -t k4hta -L 6 -R 30 -d <terrain> -o coverage.ppm -kml` | `coverage.ppm`, `coverage.kml` |
+| Coverage map (signal strength, 30 mi) | `splat -t repeater -L 6 -R 30 -d <terrain> -o coverage.ppm -kml` | `coverage.ppm`, `coverage.kml` |
 | Same in dBm instead of dBµV/m | add `-dbm` | |
 | High resolution (1″ terrain) | use `splat-hd` with 1″ terrain | |
 

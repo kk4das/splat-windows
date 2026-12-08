@@ -42,18 +42,24 @@ foreach ($f in 'Add Start menu shortcut.cmd', 'Remove Start menu shortcut.cmd') 
 $docs = New-Item -ItemType Directory (Join-Path $stage 'docs\SPLAT')
 Copy-Item (Join-Path $root 'src\docs\english\text\splat.txt') $docs
 Copy-Item (Join-Path $root 'src\docs\english\pdf\splat.pdf') $docs
-# Stage G9 (G15): the club repeater's station file, for members to add with Import.
-$stations = New-Item -ItemType Directory (Join-Path $stage 'Stations')
-Copy-Item (Join-Path $root 'packaging\stations\*.json') $stations
 
 # 3. Check before zipping.
 $problems = @()
 foreach ($f in 'SplatForWindows.exe', 'hostfxr.dll', 'README.txt', 'LICENSE.txt', 'engine\splat.exe', 'engine\splat-hd.exe', 'engine\srtm2sdf.exe',
-               'engine\srtm2sdf-hd.exe', 'engine\COPYING', 'web\index.html', 'help\index.html', 'help\troubleshooting.html', 'docs\SPLAT\splat.pdf', 'Stations\K4HTA.json') {
+               'engine\srtm2sdf-hd.exe', 'engine\COPYING', 'web\index.html', 'help\index.html', 'help\troubleshooting.html', 'docs\SPLAT\splat.pdf') {
     if (-not (Test-Path (Join-Path $stage $f))) { $problems += "missing $f" }
 }
 if (@(Get-ChildItem (Join-Path $stage 'help') -Filter *.html).Count -lt 13) { $problems += 'help pages missing' }
 if (Get-ChildItem $stage -Filter *.pdb -Recurse) { $problems += 'debug files left in' }
+# 1.0 (owner): the release is for anyone, so it names no stations or call signs of the project's own
+# test sites or club. Searched in every file, as text and as .NET's UTF-16 strings. (SPLAT!'s author,
+# KD2BD, is credited and isn't on this list; neither is the app's author credit.)
+$banned = 'K4HTA', 'KK4DAS', 'KA4CDN', 'KD4MM', 'W2WCM', 'KN4IJC', 'T-MARC', 'Legion_Hall', 'Legion Hall'
+foreach ($file in Get-ChildItem $stage -Recurse -File) {
+    $bytes = [IO.File]::ReadAllBytes($file.FullName)
+    $texts = ([Text.Encoding]::GetEncoding(28591).GetString($bytes), [Text.Encoding]::Unicode.GetString($bytes)) | ForEach-Object { $_.Replace('port and app by KK4DAS', '').Replace('github.com/kk4das/', '') }   # the author credit (owner) and the project's address
+    foreach ($b in $banned) { if ($texts | Where-Object { $_.IndexOf($b, [StringComparison]::OrdinalIgnoreCase) -ge 0 }) { $problems += "$($file.FullName.Substring($stage.Length + 1)) names $b" } }
+}
 $langs = @(Get-ChildItem $stage -Directory | Where-Object { $_.Name -match '^[a-z]{2}(-[A-Za-z]+)?$' })
 if ($langs) { $problems += "other-language folders: $($langs.Name -join ', ')" }
 if ($readme -match '\{[A-Z_]+\}') { $problems += 'README has an unfilled {TOKEN}' }

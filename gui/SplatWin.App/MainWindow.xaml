@@ -72,7 +72,7 @@
                     <Button x:Name="AddButton" Content="Add station…" Padding="10,5" Margin="0,0,4,4" HorizontalAlignment="Stretch" Click="Add_Click"
                             ToolTip="Add a station by call sign, address, grid square, coordinates or a click on the map"/>
                     <Button x:Name="ImportButton" Content="Import…" Padding="10,5" Margin="4,0,0,4" HorizontalAlignment="Stretch" Click="Import_Click"
-                            ToolTip="Add stations from station files (such as the club's repeater) or SPLAT! .qth files (a .lrp, .az or .el file beside one comes too)"/>
+                            ToolTip="Add stations from station files (such as a repeater's, made with Share…) or SPLAT! .qth files (a .lrp, .az or .el file beside one comes too)"/>
                     <Button x:Name="PathButton" Content="Analyze a path…" Padding="10,5" Margin="0,4,4,0" HorizontalAlignment="Stretch" Click="PathOpen_Click"
                             ToolTip="Pick a transmitter and a receiver and run SPLAT!'s path analysis"/>
                     <Button x:Name="CoverageButton" Content="Coverage map…" Padding="10,5" Margin="4,4,0,0" HorizontalAlignment="Stretch" Click="CoverageOpen_Click"

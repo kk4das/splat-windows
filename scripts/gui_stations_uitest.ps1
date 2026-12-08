@@ -225,7 +225,7 @@ try {
     Check ((Text 'Status') -like '*Others can add it with Import.') 'G9: and says how it''s used' (Text 'Status')
     Click (ById $script:win 'ImportButton')
     $dlg = Dialog 'Import stations'
-    FileName $dlg (Join-Path $PSScriptRoot '..\packaging\stations\K4HTA.json')
+    FileName $dlg (Join-Path $PSScriptRoot '..\tests\stations\K4HTA.json')
     $mb = Dialog 'SPLAT! for Windows'
     Check ($null -ne $mb) 'G9: asks before replacing K4HTA from the club file'
     ClickNative (Native $mb '6' 'Button')   # Yes

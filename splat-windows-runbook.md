@@ -517,7 +517,7 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
     app's K4HTA position (38.924216, -77.205793). **Keep the app's** (owner, 2026-12-05: it is the
     building rooftop; T-MARC's is the street address). Corrected 2026-12-06: the owner's own pin, on the
     building outline in the app, is 38.923485, -77.205961 (about 15 m from T-MARC's); 38.924216,
-    -77.205793 is the test cases' position. The club file `packaging/stations/K4HTA.json` uses the pin.
+    -77.205793 is the test cases' position. The club file (now `tests/stations/K4HTA.json`, not in the release) uses the pin.
   - What the numbers mean (same path loss both ways, receivers alike at -121 dBm): a 5 W handheld
     with a -5 dBi antenna reaches the repeater to 157.4 dB of path loss, but hears it to 167.8 dB,
     10.4 dB more: the "hears it, can't get in" band. A 50 W mobile with a 0 dBi antenna is balanced
@@ -549,6 +549,24 @@ Add the project folder to the Nightly Backup job (owner action, or Code with app
 `data\` can be re-downloaded and needn't be backed up if space matters.
 
 ## Change log
+- **2026-12-08 — 1.0.0 republished with no call signs** (owner: "the public release should not
+  include K4HTA or any other call signs - its meant to be used by anyone - not just our club";
+  "Replace 1.0.0 in place"; "Keep author credit only"). **Standing rule:** the release zip, the
+  help and the README name no club stations or call signs; SPLAT!'s author (KD2BD) and the app's
+  author credit (KK4DAS) stay. `K4HTA.json` moved from the package to `tests/stations/` (a test
+  fixture; the owner can send it to the club with an e-mail). Help pages (getting started, will my
+  radio work, stations, job folders, troubleshooting), the call-sign hints and messages (no example
+  call), the Import tooltip, README.txt (contact by GitHub issue; author credit added) and the README
+  (contact; generic command-line example) made generic. Help pictures remade with stations named
+  "Repeater" and "Home" (`scripts/help_screens.ps1`). `make_package.ps1` now refuses a package
+  in which any file names the project's test or club call signs (searched as text and UTF-16,
+  any case; the author credit and the github.com/kk4das address are allowed). It fired on its first
+  run: three help pages still had `k4hta.qth`, `k4hta.lrp` and a K4HTA search keyword, now generic.
+  Checks on the clean build: unit tests 379/379; window tests path 57, coverage 61, stations 36,
+  help 30, QRZ 24, 3D 30, all passing; path and coverage gates EQUIVALENT; Windows Sandbox
+  clean-PC test all passed (the splat-hd line is present this time, which supports the lost-line
+  explanation below). New zip SHA-256 1e32e562...442d. The v1.0.0 tag was moved to the clean
+  commit and the release's zip and notes replaced.
 - **2026-12-08 — 1.0.0 published** (owner: "Push all 3 and make the 1.0 release"; this is decision
   G18). Pushed G9 (`f8eca7d`), the K4HTA pin (`dfce85e`) and D14 (`fac6126`). Version 1.0.0; "(preview)"
   dropped from the window title, README.txt and the README. Engine rebuilt from `src/` (unchanged

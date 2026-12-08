@@ -42,7 +42,7 @@ public static class Qrz
         bool ok = c.Length is >= 3 and <= 16 && c.Any(char.IsDigit) && c.Any(char.IsLetter)
                   && c.All(ch => ch is >= 'A' and <= 'Z' or >= '0' and <= '9' or '/')
                   && !c.StartsWith('/') && !c.EndsWith('/') && c.Count(ch => ch == '/') <= 2;
-        if (!ok) throw new LookupException("That doesn't look like a call sign (letters and digits, such as KK4DAS or DL1ABC).");
+        if (!ok) throw new LookupException("That doesn't look like a call sign (letters and digits).");
         return c;
     }
 

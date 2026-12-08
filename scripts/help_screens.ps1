@@ -3,7 +3,7 @@
   Makes the pictures for Help > Getting started (gui\SplatWin.App\help\images): drives the real app
   through the steps with UI Automation and captures only the app's own windows (PrintWindow).
 .DESCRIPTION
-  Uses the project's test stations (the K4HTA repeater site and KK4DAS's rounded position, from
+  Uses the project's test sites under generic names, Repeater and Home (the release names no call signs; from
   tests\cases\inputs), a fresh library and settings file of its own, the project's terrain
   (data\sdf3, read only) and a jobs folder under -Work. The map background needs the internet.
   Nothing touches the real library, settings or Documents\SPLAT\Jobs.
@@ -83,14 +83,14 @@ try {
     foreach ($i in 1..3) { Click (ById 'NextButton' $setup) }
     Click (ById 'NextButton' $setup)          # Add my first station
     # 2. Adding a station (the pin on the map).
-    Add-Station '38.924216, -77.205793' 'K4HTA' '240' 'gs-add-station.jpg'
+    Add-Station '38.924216, -77.205793' 'Repeater' '240' 'gs-add-station.jpg'
     $mb = Owned 'SPLAT! for Windows'
     $null = [HS]::PostMessage([IntPtr](Native $mb '7').Current.NativeWindowHandle, 0x00F5, [IntPtr]::Zero, [IntPtr]::Zero); Start-Sleep -Milliseconds 600   # No
     Click (ById 'AddButton')
-    Add-Station '38.96, -77.28' 'KK4DAS' '30'
+    Add-Station '38.96, -77.28' 'Home' '30'
     # 3. A path analysis.
     Click (ById 'PathButton')
-    Choose 'TxBox' 'K4HTA'; Choose 'RxBox' 'KK4DAS'
+    Choose 'TxBox' 'Repeater'; Choose 'RxBox' 'Home'
     SetText 'FreqBox' '146.685'; SetText 'ErpBox' '93'
     Click (ById 'AnalyseButton')
     $null = Wait-For { (ById 'Status').Current.Name -like 'Path analyzed*' } 60000
@@ -98,7 +98,7 @@ try {
     Capture $script:win 'gs-path.jpg'
     # 4. A coverage map.
     Click (ById 'CoverageButton')
-    Choose 'CovTxBox' 'K4HTA'
+    Choose 'CovTxBox' 'Repeater'
     SetText 'CovRadiusBox' '30'; SetText 'CovRxBox' '6'
     Click (ById 'CovRunButton')
     $null = Wait-For { (ById 'Status').Current.Name -like 'Coverage map shown*' } 120000

@@ -25,9 +25,9 @@ public static partial class Callook
     {
         string c = (input ?? "").Trim().ToUpperInvariant();
         if (c.Contains('/'))
-            throw new LookupException("Look up the call sign without /P, /M or a prefix, such as KK4DAS.");
+            throw new LookupException("Look up the call sign without /P, /M or a prefix.");
         if (!CallRx().IsMatch(c) || !c.Any(char.IsDigit) || !c.Any(char.IsLetter))
-            throw new LookupException("That doesn't look like a call sign (3 to 7 letters and digits, such as KK4DAS).");
+            throw new LookupException("That doesn't look like a call sign (3 to 7 letters and digits).");
         return c;
     }
 

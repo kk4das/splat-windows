@@ -1,13 +1,14 @@
-﻿Windows Sandbox clean-PC test, 2026-12-08 10:42:51
+﻿Windows Sandbox clean-PC test, 2026-12-08 11:15:13
 Windows: Microsoft Windows 11 Enterprise 10.0.26100 (64-bit)
 [PASS] no .NET SDK or dotnet command on this PC  none
 [PASS] no MSYS2 (the build toolchain) on this PC  
 WebView2 runtime: 158.0.4370.45
 Google Earth Pro: not installed
-Package: SPLATforWindows-1.0.0-win64.zip, SHA-256 b4b2e353c054f9d0cecec7e0d1e0436937a2f9e3d3c4b95e80294b99f8f3ad0b
+Package: SPLATforWindows-1.0.0-win64.zip, SHA-256 1e32e562fbfcaa08c76cca7af48daa095858e072e1da3ed7008aca74ae08442d
 [PASS] the zip matches its published SHA-256  
 [PASS] unzipped; SplatForWindows.exe is there  C:\SPLATtest\SPLATforWindows-1.0.0\SplatForWindows.exe
 [PASS] engine\splat.exe runs on its own (prints its option list)  exit 1
+[PASS] engine\splat-hd.exe runs on its own (prints its option list)  exit 1
 [PASS] path K4HTA to KK4DAS: the report is the Linux report, character for character  exit 0
 [PASS] line-of-sight map, 20 mi, no shading: byte-identical to the Linux map  exit 0, fae7862da6bb2e47564ead9a9bce4d531e35bce465324e7c25caa74498496292
 [PASS] Add Start menu shortcut.cmd makes a shortcut to the app  C:\SPLATtest\SPLATforWindows-1.0.0\SplatForWindows.exe
