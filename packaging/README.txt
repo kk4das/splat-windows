@@ -1,5 +1,5 @@
-SPLAT! for Windows {VERSION} (preview)
-=====================================
+SPLAT! for Windows {VERSION}
+========================
 
 SPLAT! for Windows predicts how a radio signal travels over real terrain:
 between two stations (path analysis), or from one transmitter over the area
@@ -7,8 +7,8 @@ around it (coverage maps). It runs SPLAT!, the RF signal propagation, loss and
 terrain analysis tool by John A. Magliacane, KD2BD, and shows its answers on a
 map, with files for Google Earth.
 
-This is a preview for testing. Please tell KK4DAS what works, what doesn't,
-and what's confusing.
+Questions, problems and ideas: tell KK4DAS, or open an issue at
+https://github.com/kk4das/splat-windows/issues
 
 
 What you need

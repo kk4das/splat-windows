@@ -82,6 +82,7 @@ Add-Type -Namespace G5 -Name Mouse -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
 [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e);
 public struct POINT { public int X; public int Y; }
 '@
@@ -89,6 +90,8 @@ function Click-MapMiddle {
     $r = (ById 'Web').Current.BoundingRectangle
     $old = New-Object G5.Mouse+POINT; [void][G5.Mouse]::GetCursorPos([ref]$old)
     [void][G5.Mouse]::SetForegroundWindow([IntPtr]$script:win.Current.NativeWindowHandle); Start-Sleep -Milliseconds 300
+    # 1.0: never click into someone else's window (another window on top took the clicks once).
+    if ([G5.Mouse]::GetForegroundWindow() -ne [IntPtr]$script:win.Current.NativeWindowHandle) { throw 'Another window is in front of the app: not clicking. Close it, or use -NoMouse.' }
     [void][G5.Mouse]::SetCursorPos([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)); Start-Sleep -Milliseconds 150
     [G5.Mouse]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [G5.Mouse]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
     Start-Sleep -Milliseconds 300

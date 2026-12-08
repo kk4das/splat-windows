@@ -24,8 +24,8 @@ README.txt in the zip covers the rest, including the "Windows protected your PC"
 isn't code-signed) and how to remove the app. **You don't need to build anything from this
 repository** unless you want to change the code.
 
-> **0.9.x is a preview** for club testing. Please tell KK4DAS what works, what doesn't, and what's
-> confusing, or [open an issue](https://github.com/kk4das/splat-windows/issues).
+> Questions, problems and ideas: tell KK4DAS, or
+> [open an issue](https://github.com/kk4das/splat-windows/issues).
 
 ## What it does
 

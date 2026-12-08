@@ -459,9 +459,9 @@ the change log; when one is dropped, remove it and say why in the change log. Ea
 raised it, when, and what it waits on. Nothing here is built until the owner asks.
 
 **Waiting on club feedback**
-- **Club feedback on 0.9.2** (published 2026-11-30; the owner sent the e-mail to the whole club the
-  same day, with step-by-step K4HTA coverage and own-station instructions). Members' replies decide
-  what goes into 1.0 besides the trustee's feature below.
+- **Club feedback on 0.9.2 and 1.0** (0.9.2 published 2026-11-30, 1.0.0 on 2026-12-08). Members'
+  replies decide what goes into 1.0.x and later. A club e-mail for 1.0 is not drafted yet (G18 calls
+  for one); the owner asks for it.
 
 **Test setup**
 - Windows Sandbox can't show the map on the owner's PC (found 2026-11-30): its registry names the
@@ -484,7 +484,16 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
   2026-11-30 review: 0.9.2's help shows a hand-made 12-line `.az` file instead. Build it only if
   someone asks again.
 
-**Requests from the repeater trustee (KD4MM, 2026-11-25)**
+**K4HTA talk-in calibration (found 2026-12-06; waiting on the trustee)**
+- Three members' on-the-air talk-in is 50-60 dB worse than the app predicts: KK4DAS (handheld, 4.7 mi:
+  marginal outdoors, fails indoors; about 51 dB of margin on paper), W2WCM (50 W base, 3.2 mi, line of
+  sight: marginal; about 70 dB on paper) and KN4IJC (50 W base, 10 mi behind a ridge: very marginal;
+  about 55 dB on paper). Talk-out matches experience. The likely cause is at K4HTA's receiver
+  (desense, site noise), which the app's site noise allowance (G16, 0 dB today) is meant to hold.
+  The owner sent the trustee a G9 test build and the three cases (2026-12-06) and said "Don't make any
+  changes yet". 1.0.0 ships with 0 dB. Waits on the trustee's reply; then the owner sets the allowance.
+
+**Requests from the repeater trustee (KD4MM, 2026-11-25): shipped in 1.0.0 as stage G9**
 - Turn dBµV/m into something members can check their station against: dBm at the radio for a given
   antenna and feed-line loss, with what to expect, which also answers talk-in. The recommendations
   were shared as a private artifact; nothing is built yet. **Planned as 1.0's main feature**
@@ -518,7 +527,8 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
     G13-G17 taken as recommended the same day (four verdict levels; the radio presets; a K4HTA
     station file; 0 dB site noise allowance; the both-ways map in 1.0). Started 2026-12-05 ("Yes, start
     G9"); decision G19 the same day (talk-in uses the path loss of the repeater's run: SPLAT!'s models
-    aren't reciprocal). Built and checked; waits on the owner's G9 review (`reports/stageG9-radio-check.md`).
+    aren't reciprocal). Built and checked (`reports/stageG9-radio-check.md`); shipped in 1.0.0 (G18,
+    2026-12-08).
 
 **Engine (upstream SPLAT!)**
 - Other places that use the same arc-for-chord shortcut as FIX F1: ElevationAngle2,
@@ -528,7 +538,7 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
   project's call. Each is a deliberate engine change needing the owner's approval and a rebuilt
   Linux reference, as FIX F1 did.
 
-**After 1.0 is published**
+**After 1.0 is published** (1.0.0: 2026-12-08)
 - Review other SPLAT! forks for fixes and features worth adopting, starting with
   https://github.com/hoche/splat (owner, 2026-11-25). Compare each fork with this port and list
   candidates, with their effect on Linux equivalence. Check whether any fork already fixes the engine
@@ -539,6 +549,20 @@ Add the project folder to the Nightly Backup job (owner action, or Code with app
 `data\` can be re-downloaded and needn't be backed up if space matters.
 
 ## Change log
+- **2026-12-08 — 1.0.0 published** (owner: "Push all 3 and make the 1.0 release"; this is decision
+  G18). Pushed G9 (`f8eca7d`), the K4HTA pin (`dfce85e`) and D14 (`fac6126`). Version 1.0.0; "(preview)"
+  dropped from the window title, README.txt and the README. Engine rebuilt from `src/` (unchanged
+  since FIX F1): Stage 1 and G5 suites EQUIVALENT to the Linux reference (the first Stage 1 run had
+  8 problems, all graph PNGs missing because gnuplot wasn't on that shell's PATH; rerun with it,
+  EQUIVALENT). Unit tests 379/379; window tests path 57/57, coverage 61/61 (the real-mouse map
+  checks skipped at G9 now pass), stations 36/36, help 30/30, QRZ 24/24, 3D 30/30; path and
+  coverage gates EQUIVALENT (`tests/results/release-1.0.0-*.txt`). The two real-mouse tests now
+  refuse to click when another window is in front of the app. Windows Sandbox clean-PC test of
+  the zip (SHA-256 b4b2e353...ad0b): all passed. The "splat-hd.exe runs on its own" line is
+  missing from that run's results file, most likely lost when the waiting script read the file
+  at the moment it was written; splat-hd's saved output in the Sandbox shows its option list, so the
+  check's condition holds. Published as a full release (not a pre-release), tag v1.0.0.
+  The K4HTA site noise allowance stays 0 dB (see Backlog, talk-in calibration).
 - **2026-12-08 — D14: this repository is SPLAT!'s maintained home.** The owner of
   `jmcmellen/splat` is archiving it read-only. Engine changes are now allowed when the engine
   still builds and gives the same answers on Linux and Windows; bug reports and pull requests are

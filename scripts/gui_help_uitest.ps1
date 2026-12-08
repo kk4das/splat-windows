@@ -85,7 +85,7 @@ function FileName($dlg, [string]$t) {   # the Windows file picker, driven with w
 function Start-App {
     $script:proc = Start-Process $App -PassThru -ArgumentList @('--stations', "`"$lib`"", '--settings', "`"$settings`"", '--terrain', "`"$terrain`"",
         '--jobs', "`"$jobs`"", '--qrz-credential', $cred, '--terrain-std-url', 'http://localhost:9/dem3/', '--terrain-hd-url', 'http://localhost:9/skadi/')
-    $script:win = Wait-For { $AE::RootElement.FindFirst($TS::Children, (New-Object $PC($AE::ProcessIdProperty, $script:proc.Id))) | Where-Object { $_.Current.Name -like '*SPLAT! for Windows (preview)*' } } 20000
+    $script:win = Wait-For { $AE::RootElement.FindFirst($TS::Children, (New-Object $PC($AE::ProcessIdProperty, $script:proc.Id))) | Where-Object { $_.Current.Name -like '*SPLAT! for Windows*' } } 20000
 }
 function Stop-App {
     if ($script:proc -and -not $script:proc.HasExited) { $null = $script:proc.CloseMainWindow(); if (-not $script:proc.WaitForExit(8000)) { $script:proc.Kill() } }

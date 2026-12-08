@@ -68,6 +68,7 @@ function Norm([string]$s) { $s -replace "`r`n", "`n" }
 function Golden([string]$rel) { Norm ([IO.File]::ReadAllText((Join-Path $golden $rel), [Text.Encoding]::GetEncoding(28591))) }
 Add-Type -Namespace P92 -Name Mouse -MemberDefinition @'
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
 [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e);
 '@
@@ -77,6 +78,8 @@ function Mouse-Graph([string]$id, [double]$fx, [switch]$Click) {
     [void][P92.Mouse]::SetForegroundWindow([IntPtr]$script:win.Current.NativeWindowHandle); Start-Sleep -Milliseconds 300
     [void][P92.Mouse]::SetCursorPos([int]($r.X + $r.Width * $fx), [int]($r.Y + $r.Height * 0.4)); Start-Sleep -Milliseconds 100
     [void][P92.Mouse]::SetCursorPos([int]($r.X + $r.Width * $fx) + 2, [int]($r.Y + $r.Height * 0.4)); Start-Sleep -Milliseconds 400
+    # 1.0: never click into someone else's window (another window on top took the clicks once).
+    if ($Click -and [P92.Mouse]::GetForegroundWindow() -ne [IntPtr]$script:win.Current.NativeWindowHandle) { throw 'Another window is in front of the app: not clicking. Close it and run the test again.' }
     if ($Click) { [P92.Mouse]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [P92.Mouse]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 400 }
 }
 # Moves the real mouse off the window, so a graph under the cursor can't change the map's note.

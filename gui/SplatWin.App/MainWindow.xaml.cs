@@ -186,7 +186,7 @@ public partial class MainWindow : Window
             await Web.CoreWebView2.ExecuteScriptAsync($"window.splat.showMap({json}); window.splat.setOpacity({OpacitySlider.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)});");
             SetEarthFile(map.Kmz);
             OpacitySlider.IsEnabled = true;
-            Title = $"{Path.GetFileName(kmlPath)} - SPLAT! for Windows (preview)";
+            Title = $"{Path.GetFileName(kmlPath)} - SPLAT! for Windows";
         }
         catch (Exception ex)
         {

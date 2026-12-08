@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
         xmlns:local="clr-namespace:SplatWin.App"
-        Title="SPLAT! for Windows (preview)" Width="1280" Height="840" MinWidth="760" MinHeight="480" Icon="splat.ico"
+        Title="SPLAT! for Windows" Width="1280" Height="840" MinWidth="760" MinHeight="480" Icon="splat.ico"
         WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <Style x:Key="Caption" TargetType="TextBlock">
