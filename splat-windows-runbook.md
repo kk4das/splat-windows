@@ -48,6 +48,22 @@ from PowerShell or `cmd` and **produce the same answers as the Linux build** for
 > - **The Linux build is the oracle.** "Correct" means "matches unmodified SPLAT! 1.4.2 built on
 >   Linux for the same inputs", within a tolerance the owner ratifies (Stage 3). It does not mean
 >   "looks plausible".
+> - **UPDATED 2026-12-08 (D14): this repository is now SPLAT!'s maintained home.** The original
+>   repository (`jmcmellen/splat`) is being archived, read-only, by its owner. From here on:
+>   - **Engine changes are allowed** when they're needed (bug fixes, owner-approved features), as
+>     long as the engine **still builds and gives the same answers on Linux and Windows**. The two
+>     bullets above still hold in spirit: changes stay small and reviewable, nothing is rewritten
+>     for its own sake, and `git diff upstream-1.4.2 -- src/` still shows everything changed.
+>   - **Marking:** `WIN32PORT` for Windows-only port changes; `SPLATWIN FIX Fn` (or
+>     `SPLATWIN CHANGE Cn` for a new feature) for deliberate engine changes, as FIX F1 did.
+>   - **The oracle is this repository's own engine built on Linux** (`scripts/linux-ref/linux_repo.sh`
+>     in `splat-ref`). Windows must match it, as before. A change that moves any answer is
+>     deliberate: the Linux run lists every file that differs from the previous reference, the
+>     owner approves the differences, the Linux reference is rebuilt and the goldens updated (as
+>     FIX F1 did in `tests/golden/README.md`).
+>   - **Bug reports and pull requests are taken here**, on GitHub. Nothing is sent upstream any more.
+>     A contributor's pull request is held to the same checks before it's merged
+>     (`CONTRIBUTING.md`), and merging is always the owner's call.
 > - **Don't break existing environments.** Do not install into or modify the system Python
 >   (`C:\Users\dsoul\AppData\Local\Programs\Python\Python310`), the `E:\work\*-venv` venvs, Java, the
 >   .NET runtime, Docker, or the existing **Debian** WSL distro. Any new global install (MSYS2, Visual
@@ -98,7 +114,8 @@ Same rules as the Flex Radio project:
   each gate and after each verified change.
 - **Tag `upstream-1.4.2`** on the verbatim import commit. `git diff upstream-1.4.2 -- src/` is the
   complete port patch at any time.
-- **Remote: local only until D6 is decided.**
+- **Remote: https://github.com/kk4das/splat-windows** (D6), the maintained home of SPLAT! (D14).
+  Issues and pull requests are taken there; nothing is sent upstream.
 - **The committed on-disk runbook is canonical.** Make edits as targeted insertions or replacements,
   never a whole-file paste-over.
 - **Reports are immutable records; the runbook is the mutable head.** A stage report says what was
@@ -400,7 +417,18 @@ coverage map is shown in the window, with a button that opens it in Google Earth
 - **2026-11-22 — D6 → the owner's GitHub (kk4das)** (owner: "we can host on my github - kk4das - I'll
   make generally available to hams once we have club members try it out"). Repo creation and the
   first push are outward-facing: Code asks first (name, and private vs public for the club trial).
-- **Still open:** none of D1–D13. GUI: all of G1–G8 decided.
+- **2026-12-08 — D14 → kk4das/splat-windows is the maintained home ("gold standard") of SPLAT!**
+  (owner: "he is going to make the repository read-only and archive ... Make my KK4DAS github
+  repository the new "gold standard" for this project. From here forward we can make changes to
+  the underlying Splat! code as necessary as long as we continue to maintain Linux and Windows
+  portability of the engine. We can also accept bug reports and pull requests without worrying
+  about pushing changes anywhere else."). Replaces "upstream behaviour: record it, don't fix it"
+  and "unmodified upstream is the oracle"; see the updated hard constraints at the top. Checked on
+  the day: this repository's `src/`, unchanged, builds on Linux with SPLAT!'s own `build` script
+  and matches the current Linux reference in all 128 files of the Stage 1 and G5 suites
+  (`scripts/linux-ref/linux_repo.sh`; its comparison is the one that caught FIX F1's 12 changed
+  files, so it fires).
+- **Still open:** none of D1–D14. GUI: all of G1–G8 decided.
 
 ---
 
@@ -414,8 +442,9 @@ coverage map is shown in the window, with a button that opens it in Google Earth
    reverted alone, and `git diff upstream-1.4.2` stays readable.
 4. **Prove every comparison can fire** (Guardrail 6). For each check, the report lists the
    deliberately broken input it caught.
-5. **Separate "port bug" from "upstream behaviour".** If Windows and Linux agree on something odd,
-   that's upstream behaviour: record it, don't fix it (no autonomous scope decisions).
+5. **Separate "port bug" from "engine behaviour".** If Windows and Linux agree on something odd,
+   that's engine behaviour: record it in the backlog. Fixing it is an engine change (D14): it needs
+   the owner's approval and a rebuilt Linux reference (no autonomous scope decisions).
 6. **Binary vs text mode is the classic Windows trap.** Every file read or written gets a deliberate
    choice, and the choice is noted.
 7. **Record why odd choices were made** (inherited lesson). Comment the code and add a runbook note,
@@ -495,8 +524,9 @@ raised it, when, and what it waits on. Nothing here is built until the owner ask
 - Other places that use the same arc-for-chord shortcut as FIX F1: ElevationAngle2,
   ObstructionAnalysis, PlotLOSPath, PlotLRPath and the KML writer. These are cosine comparisons, with
   no NaN, but they decide obstructions and coverage. They are left as upstream and named in
-  jmcmellen/splat#15. Changing them would be a deliberate deviation needing a rebuilt Linux
-  reference, as FIX F1 did. Watch the issue for a reply.
+  jmcmellen/splat#15. Upstream is archived (D14), so no reply is coming: fixing them is now this
+  project's call. Each is a deliberate engine change needing the owner's approval and a rebuilt
+  Linux reference, as FIX F1 did.
 
 **After 1.0 is published**
 - Review other SPLAT! forks for fixes and features worth adopting, starting with
@@ -509,6 +539,13 @@ Add the project folder to the Nightly Backup job (owner action, or Code with app
 `data\` can be re-downloaded and needn't be backed up if space matters.
 
 ## Change log
+- **2026-12-08 — D14: this repository is SPLAT!'s maintained home.** The owner of
+  `jmcmellen/splat` is archiving it read-only. Engine changes are now allowed when the engine
+  still builds and gives the same answers on Linux and Windows; bug reports and pull requests are
+  taken here. Hard constraints, best practice 5, the git section and the engine backlog updated;
+  README and new `CONTRIBUTING.md` and GitHub issue and pull request templates say so. New
+  `scripts/linux-ref/linux_repo.sh` builds this repository's `src/` on Linux, unchanged: 128 of 128
+  files match the current Linux reference, exit codes equal.
 - **2026-12-05 — Stage G9 built: "Will my radio work?"** (owner: "Yes, start G9"; G19: talk-in uses
   the repeater's run). Talk-out and talk-in in the path summary with the arithmetic shown; the
   repeater's receiver saved with it; member radios (presets, coax helper, indoors) saved with the

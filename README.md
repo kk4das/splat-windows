@@ -6,6 +6,11 @@ the area around it, and shows the results on a map, with a link out to Google Ea
 **SPLAT!** 1.4.2, the RF signal propagation, loss and terrain analysis tool by John A. Magliacane,
 KD2BD, ported to Windows and checked against SPLAT! on Linux: **it gives the same answers.**
 
+This repository is also **the maintained home of the SPLAT! engine**. The repository it came
+from is archived, so bug reports, fixes and pull requests for SPLAT! itself come here, and the
+engine is kept building and giving the same answers on both Linux and Windows
+([Contributing](#reporting-problems-and-contributing)).
+
 ## ⬇ Download
 
 **[Get the latest release](https://github.com/kk4das/splat-windows/releases/latest)**, then
@@ -65,8 +70,8 @@ also tested on a clean Windows (Windows Sandbox) with nothing else installed. Th
 
 **One deliberate fix.** SPLAT!'s elevation-angle calculation overstates angles close to an antenna
 and can fail outright ("nan" in the elevation graph) near a tall tower. This build calculates the
-angle exactly ([reported upstream](https://github.com/jmcmellen/splat/issues/15); the change is
-marked `SPLATWIN FIX F1` in `src/splat.cpp`). It moves a path report's depression angle by at
+angle exactly ([reported to the original repository](https://github.com/jmcmellen/splat/issues/15),
+now archived; the change is marked `SPLATWIN FIX F1` in `src/splat.cpp`). It moves a path report's depression angle by at
 most a unit in the last digit and the height graph by hundredths of a foot; maps, path loss and
 obstructions are unchanged. The Linux reference was rebuilt with the same fix and nothing else,
 and the comparisons above are made against it ([`tests/golden/README.md`](tests/golden/README.md)).
@@ -136,7 +141,7 @@ of `-c`. Run `splat` with no arguments for every option.
 - **The settings file is `%USERPROFILE%\.splat_path`** (`$HOME/.splat_path` on Linux; `HOME` is
   still used if it's set).
 - **Text reports have Windows (CR-LF) line endings.** The content is identical.
-- Unchanged from upstream: `-kml` and `-geo` together produce **neither** file. Use one or the other.
+- Unchanged from SPLAT! 1.4.2: `-kml` and `-geo` together produce **neither** file. Use one or the other.
 
 ---
 
@@ -147,6 +152,9 @@ has everything built.
 
 - **SPLAT! engine:** `.\build.ps1` builds it into `dist\` with MSYS2 (UCRT64: GCC, bzip2, zlib) at
   `C:\msys64`. The finished `.exe` files need nothing from MSYS2.
+- **SPLAT! engine on Linux:** the same `src/` builds with SPLAT!'s own `configure` and `build`
+  scripts. `scripts/linux-ref/linux_repo.sh` builds it that way and checks it against the Linux
+  reference results.
 - **The app:** C#/.NET 10 WPF, in [`gui/`](gui). `gui\build-gui.ps1` builds, tests and publishes it.
   `scripts\make_package.ps1` makes the release zip.
 - **Checks:** `scripts\run_cases.py` then `scripts\compare_outputs.py --last-digit` compare the port
@@ -154,6 +162,16 @@ has everything built.
   has window tests (`scripts\gui_*_uitest.ps1`) and the Linux-equivalence gates above.
 - [`splat-windows-runbook.md`](splat-windows-runbook.md) records how the project is run, every
   decision and its history; [`reports/`](reports) has one report per stage.
+
+## Reporting problems and contributing
+
+- **Bug reports and ideas:** open an [issue](https://github.com/kk4das/splat-windows/issues). For a
+  wrong or surprising answer, attach the run's job folder from `Documents\SPLAT\Jobs` (it has
+  SPLAT!'s own files and `run-again.cmd`), or the SPLAT! command line and the area it covers.
+- **Pull requests are welcome,** for the app and for the SPLAT! engine. Engine changes must keep
+  it building and giving the same answers on Linux and Windows, unless the change is meant to change
+  an answer, and then the pull request says which answers move and why. See
+  [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License and credits
 
